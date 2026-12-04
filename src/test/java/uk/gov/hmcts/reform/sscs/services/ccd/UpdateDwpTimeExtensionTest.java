@@ -1,38 +1,34 @@
 package uk.gov.hmcts.reform.sscs.services.ccd;
 
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.equalTo;
-import static org.junit.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.*;
 
 import java.util.Collections;
-import junitparams.JUnitParamsRunner;
-import junitparams.Parameters;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import java.util.stream.Stream;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import uk.gov.hmcts.reform.sscs.ccd.domain.DwpTimeExtension;
 import uk.gov.hmcts.reform.sscs.ccd.domain.DwpTimeExtensionDetails;
 import uk.gov.hmcts.reform.sscs.ccd.domain.SscsCaseData;
 
-@RunWith(JUnitParamsRunner.class)
-public class UpdateDwpTimeExtensionTest {
+class UpdateDwpTimeExtensionTest {
     private final UpdateDwpTimeExtension updateDwpTimeExtension = new UpdateDwpTimeExtension();
 
-    @Test
-    @Parameters(method = "generateDwpTimeExtensionUpdateScenarios")
-    public void givenDwpTimeExtensionChanged_shouldUpdateData(SscsCaseData gapsCaseData,
-                                                              SscsCaseData existingCaseData,
-                                                              boolean expectedUpdateDwp) {
+    @ParameterizedTest
+    @MethodSource("generateDwpTimeExtensionUpdateScenarios")
+    void givenDwpTimeExtensionChanged_shouldUpdateData(SscsCaseData gapsCaseData,
+                                                       SscsCaseData existingCaseData,
+                                                       boolean expectedUpdateDwp) {
         boolean updateDwp = updateDwpTimeExtension.updateDwpTimeExtension(gapsCaseData, existingCaseData);
 
-        assertEquals(expectedUpdateDwp, updateDwp);
+        assertThat(updateDwp).isEqualTo(expectedUpdateDwp);
         if (expectedUpdateDwp) {
-            assertThat(existingCaseData.getDwpTimeExtension(), equalTo(gapsCaseData.getDwpTimeExtension()));
+            assertThat(existingCaseData.getDwpTimeExtension()).isEqualTo(gapsCaseData.getDwpTimeExtension());
         }
     }
 
 
-    @SuppressWarnings("PMD.UnusedPrivateMethod")
-    private Object[] generateDwpTimeExtensionUpdateScenarios() {
+    private static Stream<Arguments> generateDwpTimeExtensionUpdateScenarios() {
         SscsCaseData gapsCaseDataWithDwpTimeExtension = SscsCaseData.builder()
             .dwpTimeExtension(Collections.singletonList(DwpTimeExtension.builder()
                 .value(DwpTimeExtensionDetails.builder()
@@ -51,11 +47,11 @@ public class UpdateDwpTimeExtensionTest {
 
         SscsCaseData existingCaseDetails = SscsCaseData.builder().build();
 
-        return new Object[]{
-            new Object[]{gapsCaseDataWithNoDwpTimeExtension, existingCaseDetails, false},
-            new Object[]{gapsCaseDataWithEmptyDwpTimeExtension, existingCaseDetails, false},
-            new Object[]{gapsCaseDataWithDwpTimeExtension, existingCaseDetails, true}
-        };
+        return Stream.of(
+            Arguments.of(gapsCaseDataWithNoDwpTimeExtension, existingCaseDetails, false),
+            Arguments.of(gapsCaseDataWithEmptyDwpTimeExtension, existingCaseDetails, false),
+            Arguments.of(gapsCaseDataWithDwpTimeExtension, existingCaseDetails, true)
+        );
     }
 
 }

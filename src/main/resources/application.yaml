@@ -10,6 +10,9 @@ spring:
     password:
   config:
     import: "optional:configtree:/mnt/secrets/sscs/"
+  http:
+    converters:
+      preferred-json-mapper: jackson2
 core_case_data:
   api:
     url: ${CORE_CASE_DATA_API_URL:http://localhost:4452}

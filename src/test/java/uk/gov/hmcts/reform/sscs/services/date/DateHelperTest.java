@@ -1,26 +1,23 @@
 package uk.gov.hmcts.reform.sscs.services.date;
 
-import static org.junit.Assert.assertNotNull;
+import static org.assertj.core.api.Assertions.*;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
-import junitparams.JUnitParamsRunner;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
 
-@RunWith(JUnitParamsRunner.class)
-public class DateHelperTest {
+class DateHelperTest {
 
     private static final String INSTANT = "2017-05-23T15:15:25.15+01:00";
 
     @Test
-    public void givenDateTimeZoneAsString_shouldReturnALocalDateOrLocalTimeString() {
-        assertNotNull(LocalDate.parse(DateHelper.getValidDateOrTime(INSTANT, true)));
+    void givenDateTimeZoneAsString_shouldReturnALocalDateOrLocalTimeString() {
+        assertThat(LocalDate.parse(DateHelper.getValidDateOrTime(INSTANT, true))).isNotNull();
     }
 
     @Test
-    public void givenInstantAsString_shouldReturnALocalTimeString() {
-        assertNotNull(LocalTime.parse(DateHelper.getValidDateOrTime(INSTANT, false)));
+    void givenInstantAsString_shouldReturnALocalTimeString() {
+        assertThat(LocalTime.parse(DateHelper.getValidDateOrTime(INSTANT, false))).isNotNull();
     }
 
 }

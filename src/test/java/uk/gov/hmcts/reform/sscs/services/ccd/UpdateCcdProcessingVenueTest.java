@@ -1,120 +1,106 @@
 package uk.gov.hmcts.reform.sscs.services.ccd;
 
-import static org.junit.Assert.*;
+import static org.assertj.core.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
-import junitparams.JUnitParamsRunner;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
+import org.mockito.junit.jupiter.MockitoExtension;
 import uk.gov.hmcts.reform.sscs.ccd.domain.SscsCaseData;
 import uk.gov.hmcts.reform.sscs.model.VenueDetails;
 import uk.gov.hmcts.reform.sscs.service.VenueService;
 
-@RunWith(JUnitParamsRunner.class)
-public class UpdateCcdProcessingVenueTest {
-    UpdateCcdProcessingVenue classUnderTest = null;
+@ExtendWith(MockitoExtension.class)
+class UpdateCcdProcessingVenueTest {
+    private UpdateCcdProcessingVenue classUnderTest;
 
     @Mock
     private VenueService venueService;
 
 
-    @Before
-    public void init() {
-        MockitoAnnotations.openMocks(this);
+    @BeforeEach
+    void init() {
         classUnderTest = new UpdateCcdProcessingVenue(venueService);
     }
 
     @Test
-    public void returnFalseWhenNullGapsData() {
-        assertFalse(classUnderTest.updateVenue(null, null));
+    void returnFalseWhenNullGapsData() {
+        assertThat(classUnderTest.updateVenue(null, null)).isFalse();
     }
 
     @Test
-    public void returnFalseWhenNullCcdData() {
-        assertFalse(
-            classUnderTest.updateVenue(
+    void returnFalseWhenNullCcdData() {
+        assertThat(classUnderTest.updateVenue(
                 SscsCaseData.builder().build(),
                 null
-            )
-        );
+            )).isFalse();
     }
 
     @Test
-    public void returnFalseWhenNoCcdDataOrGapsData() {
-        assertFalse(
-            classUnderTest.updateVenue(
+    void returnFalseWhenNoCcdDataOrGapsData() {
+        assertThat(classUnderTest.updateVenue(
                 SscsCaseData.builder().build(),
                 SscsCaseData.builder().build()
-            )
-        );
+            )).isFalse();
     }
 
     @Test
-    public void returnTrueWhenCcdDataHasNullProcessingVenueName() {
+    void returnTrueWhenCcdDataHasNullProcessingVenueName() {
         when(venueService.getEpimsIdForVenue(any())).thenReturn("12345");
         when(venueService.getVenueDetailsForActiveVenueByEpimsId("12345")).thenReturn(VenueDetails.builder().build());
-        assertTrue(
-            classUnderTest.updateVenue(
+        assertThat(classUnderTest.updateVenue(
                 SscsCaseData.builder().processingVenue("venue1").build(),
                 SscsCaseData.builder().processingVenue(null).build()
-            )
-        );
+            )).isTrue();
     }
 
     @Test
-    public void returnFalseWhenCcdDataHasSameProcessingVenue() {
-        assertFalse(
-            classUnderTest.updateVenue(
+    void returnFalseWhenCcdDataHasSameProcessingVenue() {
+        assertThat(classUnderTest.updateVenue(
                 SscsCaseData.builder()
                     .processingVenue("venue1")
                     .build(),
                 SscsCaseData.builder()
                     .processingVenue("venue1")
                     .build()
-            )
-        );
+            )).isFalse();
     }
 
     @Test
-    public void returnFalseWhenNewProcessingVenueHasLegacyVenueInCaseData() {
+    void returnFalseWhenNewProcessingVenueHasLegacyVenueInCaseData() {
         when(venueService.getEpimsIdForVenue(any())).thenReturn("12345");
         when(venueService.getVenueDetailsForActiveVenueByEpimsId("12345"))
             .thenReturn(VenueDetails.builder().legacyVenue("venue2").build());
 
-        assertFalse(
-            classUnderTest.updateVenue(
+        assertThat(classUnderTest.updateVenue(
                 SscsCaseData.builder()
                     .processingVenue("venue1")
                     .build(),
                 SscsCaseData.builder()
                     .processingVenue("venue2")
                     .build()
-            )
-        );
+            )).isFalse();
     }
 
     @Test
-    public void returnFalseWhenNewProcessingVenueIsInvalid() {
+    void returnFalseWhenNewProcessingVenueIsInvalid() {
         when(venueService.getEpimsIdForVenue(any())).thenThrow(new IllegalStateException());
 
-        assertFalse(
-            classUnderTest.updateVenue(
+        assertThat(classUnderTest.updateVenue(
                 SscsCaseData.builder()
                     .processingVenue("venue1")
                     .build(),
                 SscsCaseData.builder()
                     .processingVenue("venue2")
                     .build()
-            )
-        );
+            )).isFalse();
     }
 
     @Test
-    public void returnTrueWhenCcdDataHasDifferentProcessingVenue() {
+    void returnTrueWhenCcdDataHasDifferentProcessingVenue() {
         SscsCaseData gapsCaseData = SscsCaseData.builder()
             .processingVenue("Venue1")
             .build();
@@ -125,8 +111,8 @@ public class UpdateCcdProcessingVenueTest {
 
         when(venueService.getEpimsIdForVenue(any())).thenReturn("12345");
         when(venueService.getVenueDetailsForActiveVenueByEpimsId("12345")).thenReturn(VenueDetails.builder().build());
-        assertTrue(classUnderTest.updateVenue(gapsCaseData, existingCcdCaseData));
-        assertEquals(gapsCaseData.getProcessingVenue(), existingCcdCaseData.getProcessingVenue());
+        assertThat(classUnderTest.updateVenue(gapsCaseData, existingCcdCaseData)).isTrue();
+        assertThat(existingCcdCaseData.getProcessingVenue()).isEqualTo(gapsCaseData.getProcessingVenue());
     }
 
 }

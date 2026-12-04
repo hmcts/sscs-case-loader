@@ -1,38 +1,34 @@
 package uk.gov.hmcts.reform.sscs.services.ccd;
 
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.equalTo;
-import static org.junit.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.*;
 
 import java.util.Arrays;
 import java.util.Collections;
-import junitparams.JUnitParamsRunner;
-import junitparams.Parameters;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import java.util.stream.Stream;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import uk.gov.hmcts.reform.sscs.ccd.domain.Event;
 import uk.gov.hmcts.reform.sscs.ccd.domain.SscsCaseData;
 
-@RunWith(JUnitParamsRunner.class)
-public class UpdateEventsTest {
+class UpdateEventsTest {
     private final UpdateEvents updateEvents = new UpdateEvents();
 
-    @Test
-    @Parameters(method = "generateEventUpdateScenarios")
-    public void givenAnEventChange_shouldUpdateEventsInExistingCcdCase(SscsCaseData gapsCaseData,
-                                                                       SscsCaseData existingCaseData,
-                                                                       boolean expectedUpdate) {
+    @ParameterizedTest
+    @MethodSource("generateEventUpdateScenarios")
+    void givenAnEventChange_shouldUpdateEventsInExistingCcdCase(SscsCaseData gapsCaseData,
+                                                                SscsCaseData existingCaseData,
+                                                                boolean expectedUpdate) {
         boolean update = updateEvents.update(gapsCaseData, existingCaseData);
 
         if (gapsCaseData != null && gapsCaseData.getEvents() != null
             && existingCaseData.getEvents() != null) {
-            assertThat(gapsCaseData.getEvents().toArray(), equalTo(existingCaseData.getEvents().toArray()));
+            assertThat(gapsCaseData.getEvents().toArray()).isEqualTo(existingCaseData.getEvents().toArray());
         }
-        assertEquals(expectedUpdate, update);
+        assertThat(update).isEqualTo(expectedUpdate);
     }
 
-    @SuppressWarnings("PMD.UnusedPrivateMethod")
-    private Object[] generateEventUpdateScenarios() {
+    private static Stream<Arguments> generateEventUpdateScenarios() {
         SscsCaseData gapsCaseDataWithOneEvent = SscsCaseData.builder()
             .events(Collections.singletonList(Event.builder().build()))
             .build();
@@ -49,13 +45,13 @@ public class UpdateEventsTest {
             .events(null)
             .build();
 
-        return new Object[]{
-            new Object[]{sscsCaseDataWithNullEvent, existingCaseDataWithTwoEvents, false},
-            new Object[]{gapsCaseDataWithOneEvent, sscsCaseDataWithNullEvent, true},
-            new Object[]{gapsCaseDataWithOneEvent, existingCaseDataWithTwoEvents, true},
-            new Object[]{gapsCaseDataWithOneEvent, existingCaseDataWithOneEvents, false},
-            new Object[]{null, existingCaseDataWithOneEvents, false},
-        };
+        return Stream.of(
+            Arguments.of(sscsCaseDataWithNullEvent, existingCaseDataWithTwoEvents, false),
+            Arguments.of(gapsCaseDataWithOneEvent, sscsCaseDataWithNullEvent, true),
+            Arguments.of(gapsCaseDataWithOneEvent, existingCaseDataWithTwoEvents, true),
+            Arguments.of(gapsCaseDataWithOneEvent, existingCaseDataWithOneEvents, false),
+            Arguments.of(null, existingCaseDataWithOneEvents, false)
+        );
     }
 
 }
