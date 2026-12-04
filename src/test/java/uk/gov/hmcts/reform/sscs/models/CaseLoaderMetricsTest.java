@@ -4,6 +4,7 @@ import static org.junit.Assert.*;
 
 import java.time.LocalDateTime;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.junit.Test;
 
 public class CaseLoaderMetricsTest {
@@ -55,8 +56,8 @@ public class CaseLoaderMetricsTest {
 
         metrics.merge(fullFileMetrics2);
 
-        assertTrue(StringUtils.contains(metrics.getFileName(), filename1));
-        assertTrue(StringUtils.contains(metrics.getFileName(), filename2));
+        assertTrue(Strings.CS.contains(metrics.getFileName(), filename1));
+        assertTrue(Strings.CS.contains(metrics.getFileName(), filename2));
         assertEquals(fileSize * 2, metrics.getFileSize());
         assertEquals(recordCount * 2, metrics.getRecordCount());
         assertEquals(earliestDate, metrics.getStartTime());

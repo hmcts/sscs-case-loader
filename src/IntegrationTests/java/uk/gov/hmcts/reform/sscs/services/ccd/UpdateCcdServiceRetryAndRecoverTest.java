@@ -2,14 +2,12 @@ package uk.gov.hmcts.reform.sscs.services.ccd;
 
 import static org.mockito.Mockito.*;
 
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.junit4.SpringRunner;
 import uk.gov.hmcts.reform.ccd.client.CoreCaseDataApi;
 import uk.gov.hmcts.reform.ccd.client.model.CaseDataContent;
 import uk.gov.hmcts.reform.ccd.client.model.CaseDetails;
@@ -20,10 +18,9 @@ import uk.gov.hmcts.reform.sscs.idam.IdamService;
 import uk.gov.hmcts.reform.sscs.idam.IdamTokens;
 import uk.gov.hmcts.reform.sscs.services.sftp.SftpChannelAdapter;
 
-@RunWith(SpringRunner.class)
 @SpringBootTest
 @ActiveProfiles("test")
-public class UpdateCcdServiceRetryAndRecoverTest {
+class UpdateCcdServiceRetryAndRecoverTest {
 
     private static final String AUTHORIZATION = "authorization";
     private static final String SERVICE_AUTHORIZATION = "serviceAuthorization";
@@ -39,14 +36,18 @@ public class UpdateCcdServiceRetryAndRecoverTest {
     @MockitoBean
     private IdamService idamService;
 
-    @Autowired
     private CcdService ccdService;
 
     private SscsCaseData caseData;
     private IdamTokens idamTokens;
 
-    @Before
-    public void setUp() {
+    @Autowired
+    UpdateCcdServiceRetryAndRecoverTest(CcdService ccdService) {
+        this.ccdService = ccdService;
+    }
+
+    @BeforeEach
+    void setUp() {
         caseData = SscsCaseData.builder()
             .caseReference("SC068/17/00004")
             .build();
@@ -58,7 +59,7 @@ public class UpdateCcdServiceRetryAndRecoverTest {
     }
 
     @Test
-    public void givenUpdateCcdApiFailsWhenStartEvent_shouldRetryAndRecover() {
+    void givenUpdateCcdApiFailsWhenStartEvent_shouldRetryAndRecover() {
         when(coreCaseDataApi.startEventForCaseWorker(
             eq(AUTHORIZATION),
             eq(SERVICE_AUTHORIZATION),
@@ -113,7 +114,7 @@ public class UpdateCcdServiceRetryAndRecoverTest {
     }
 
     @Test
-    public void givenUpdateCcdApiFailsWhenSubmittingEvent_shouldRetryAndRecover() {
+    void givenUpdateCcdApiFailsWhenSubmittingEvent_shouldRetryAndRecover() {
         when(coreCaseDataApi.startEventForCaseWorker(
             eq(AUTHORIZATION),
             eq(SERVICE_AUTHORIZATION),

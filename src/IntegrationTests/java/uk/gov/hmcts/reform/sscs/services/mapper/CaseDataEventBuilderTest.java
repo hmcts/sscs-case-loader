@@ -1,7 +1,6 @@
 package uk.gov.hmcts.reform.sscs.services.mapper;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.assertj.core.api.Assertions.*;
 import static org.mockito.BDDMockito.given;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -15,14 +14,12 @@ import java.util.Collections;
 import java.util.List;
 import org.apache.commons.io.FileUtils;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.junit4.SpringRunner;
 import uk.gov.hmcts.reform.ccd.client.CoreCaseDataApi;
 import uk.gov.hmcts.reform.ccd.client.model.CaseDetails;
 import uk.gov.hmcts.reform.ccd.client.model.SearchResult;
@@ -37,9 +34,8 @@ import uk.gov.hmcts.reform.sscs.models.deserialize.gaps2.Hearing;
 import uk.gov.hmcts.reform.sscs.models.deserialize.gaps2.PostponementRequests;
 import uk.gov.hmcts.reform.sscs.services.sftp.SftpChannelAdapter;
 
-@RunWith(SpringRunner.class)
 @SpringBootTest
-public class CaseDataEventBuilderTest extends CaseDataBuilderBaseTest {
+class CaseDataEventBuilderTest extends CaseDataBuilderBaseTest {
 
 
     //fixme: we need to inject this object even though it's not used in this context
@@ -50,17 +46,21 @@ public class CaseDataEventBuilderTest extends CaseDataBuilderBaseTest {
     private CoreCaseDataApi coreCaseDataApi;
     @MockitoBean
     private IdamService idamService;
-    @Autowired
     private CaseDataEventBuilder caseDataEventBuilder;
-    @Autowired
     private CcdRequestDetails ccdRequestDetails;
 
     private static final String CASE_DETAILS_WITH_HEARINGS_JSON = "src/test/resources/CaseDetailsWithHearings.json";
     private List<Event> events;
     private AppealCase appeal;
 
-    @Before
-    public void setUp() throws Exception {
+    @Autowired
+    CaseDataEventBuilderTest(CaseDataEventBuilder caseDataEventBuilder, CcdRequestDetails ccdRequestDetails) {
+        this.caseDataEventBuilder = caseDataEventBuilder;
+        this.ccdRequestDetails = ccdRequestDetails;
+    }
+
+    @BeforeEach
+    void setUp() throws Exception {
         IdamTokens idamTokens = IdamTokens.builder()
             .idamOauth2Token("oauth2Token")
             .serviceAuthorization("serviceToken")
@@ -87,7 +87,7 @@ public class CaseDataEventBuilderTest extends CaseDataBuilderBaseTest {
            Then NO postponed element is created
         */
     @Test
-    public void givenScenario1ThenNoPostponedEventIsNotCreated() throws Exception {
+    void givenScenario1ThenNoPostponedEventIsNotCreated() throws Exception {
         appeal = AppealCase.builder()
             .appealCaseCaseCodeId("1")
             .appealCaseRefNum("SC068/17/00011")
@@ -110,7 +110,7 @@ public class CaseDataEventBuilderTest extends CaseDataBuilderBaseTest {
 
         events = caseDataEventBuilder.buildPostponedEvent(appeal);
 
-        assertTrue("No postponed event expected here", events.isEmpty());
+        assertThat(events).as("No postponed event expected here").isEmpty();
     }
 
     /*
@@ -122,7 +122,7 @@ public class CaseDataEventBuilderTest extends CaseDataBuilderBaseTest {
        Then one postponed element is created
     */
     @Test
-    public void givenScenario2ThenPostponedIsCreated() {
+    void givenScenario2ThenPostponedIsCreated() {
         appeal = AppealCase.builder()
             .appealCaseCaseCodeId("1")
             .majorStatus(Collections.singletonList(
@@ -145,12 +145,12 @@ public class CaseDataEventBuilderTest extends CaseDataBuilderBaseTest {
 
         events = caseDataEventBuilder.buildPostponedEvent(appeal);
 
-        assertEquals("One postponed event expected here", 1, events.size());
-        assertEquals("type expected is postponed", GapsEvent.HEARING_POSTPONED.getType(),
-            events.get(0).getValue().getType());
+        assertThat(events).as("One postponed event expected here").hasSize(1);
+        assertThat(events.get(0).getValue().getType()).as("type expected is postponed")
+            .isEqualTo(GapsEvent.HEARING_POSTPONED.getType());
         LocalDateTime actualPostponedDate = LocalDateTime.parse(events.get(0).getValue().getDate());
         LocalDateTime expectedDate = ZonedDateTime.parse(MINOR_STATUS_ID_27_DATE).toLocalDateTime();
-        assertEquals(expectedDate, actualPostponedDate);
+        assertThat(actualPostponedDate).isEqualTo(expectedDate);
     }
 
     /*
@@ -162,7 +162,7 @@ public class CaseDataEventBuilderTest extends CaseDataBuilderBaseTest {
       Then one postponed element is created
    */
     @Test
-    public void givenScenario3ThenPostponedIsCreated() throws Exception {
+    void givenScenario3ThenPostponedIsCreated() throws Exception {
         appeal = AppealCase.builder()
             .appealCaseCaseCodeId("1")
             .appealCaseRefNum("SC068/17/00011")
@@ -181,12 +181,12 @@ public class CaseDataEventBuilderTest extends CaseDataBuilderBaseTest {
 
         events = caseDataEventBuilder.buildPostponedEvent(appeal);
 
-        assertEquals("One postponed event expected here", 1, events.size());
-        assertEquals("type expected is postponed", GapsEvent.HEARING_POSTPONED.getType(),
-            events.get(0).getValue().getType());
+        assertThat(events).as("One postponed event expected here").hasSize(1);
+        assertThat(events.get(0).getValue().getType()).as("type expected is postponed")
+            .isEqualTo(GapsEvent.HEARING_POSTPONED.getType());
         LocalDateTime actualPostponedDate = LocalDateTime.parse(events.get(0).getValue().getDate());
         LocalDateTime expectedDate = ZonedDateTime.parse(MINOR_STATUS_ID_27_DATE).toLocalDateTime();
-        assertEquals(expectedDate, actualPostponedDate);
+        assertThat(actualPostponedDate).isEqualTo(expectedDate);
     }
 
     private static CaseDetails getCaseDetails() throws IOException {
@@ -206,7 +206,7 @@ public class CaseDataEventBuilderTest extends CaseDataBuilderBaseTest {
        Then create a Postponed event with major status date_set
     */
     @Test
-    public void givenScenario4ThenPostponedIsCreated() throws IOException {
+    void givenScenario4ThenPostponedIsCreated() throws IOException {
         appeal = AppealCase.builder()
             .appealCaseCaseCodeId("1")
             .appealCaseRefNum("SC068/17/00011")
@@ -224,10 +224,10 @@ public class CaseDataEventBuilderTest extends CaseDataBuilderBaseTest {
 
         events = caseDataEventBuilder.buildPostponedEvent(appeal);
 
-        assertEquals("expected one postponed event here", 1, events.size());
+        assertThat(events).as("expected one postponed event here").hasSize(1);
         LocalDateTime expectedDate = ZonedDateTime.parse(RESPONSE_RECEIVED_DATE).toLocalDateTime();
         LocalDateTime actualDate = LocalDateTime.parse(events.get(0).getValue().getDate());
-        assertEquals("event date must be equal to major status 18 date", expectedDate, actualDate);
+        assertThat(actualDate).as("event date must be equal to major status 18 date").isEqualTo(expectedDate);
     }
 
     /*
@@ -236,7 +236,7 @@ public class CaseDataEventBuilderTest extends CaseDataBuilderBaseTest {
    Then two postponed events should be created
     */
     @Test
-    public void givenScenario5Then2PostponedEventsAreCreated() throws IOException {
+    void givenScenario5Then2PostponedEventsAreCreated() throws IOException {
         appeal = AppealCase.builder()
             .appealCaseCaseCodeId("1")
             .appealCaseRefNum("SC068/17/00011")
@@ -258,21 +258,21 @@ public class CaseDataEventBuilderTest extends CaseDataBuilderBaseTest {
 
         events = caseDataEventBuilder.buildPostponedEvent(appeal);
 
-        assertEquals("2 postponed events expected here", 2, events.size());
+        assertThat(events).as("2 postponed events expected here").hasSize(2);
 
         LocalDateTime expectedDateOfPostponedComingFromMajorStatus = ZonedDateTime.parse(RESPONSE_RECEIVED_DATE)
             .toLocalDateTime();
         LocalDateTime actualDateOfPostponedComingFromMajorStatus = LocalDateTime.parse(
             events.get(0).getValue().getDate());
-        assertEquals("event date must be equal to major status 18 date",
-            expectedDateOfPostponedComingFromMajorStatus, actualDateOfPostponedComingFromMajorStatus);
+        assertThat(actualDateOfPostponedComingFromMajorStatus).as("event date must be equal to major status 18 date")
+            .isEqualTo(expectedDateOfPostponedComingFromMajorStatus);
 
         LocalDateTime expectedDateOfPostponedComingFromMinorStatus = ZonedDateTime.parse(MINOR_STATUS_ID_27_DATE)
             .toLocalDateTime();
         LocalDateTime actualDateOfPostponedComingFromMinorStatus = LocalDateTime.parse(
             events.get(1).getValue().getDate());
-        assertEquals("event date must be equal to major status 18 date",
-            expectedDateOfPostponedComingFromMinorStatus, actualDateOfPostponedComingFromMinorStatus);
+        assertThat(actualDateOfPostponedComingFromMinorStatus).as("event date must be equal to major status 18 date")
+            .isEqualTo(expectedDateOfPostponedComingFromMinorStatus);
     }
 
 }

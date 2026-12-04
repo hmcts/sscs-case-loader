@@ -8,36 +8,35 @@ import java.io.*;
 import java.util.*;
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.transform.TransformerException;
-import lombok.extern.slf4j.Slf4j;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.TestPropertySource;
-import org.springframework.test.context.junit4.SpringRunner;
 import uk.gov.hmcts.reform.sscs.exceptions.SftpCustomException;
 import uk.gov.hmcts.reform.sscs.services.sftp.SftpChannelAdapter;
 import uk.gov.hmcts.reform.tools.GenerateXml;
 import uk.gov.hmcts.reform.tools.utils.CaseIdMapUtils;
 
-@RunWith(SpringRunner.class)
 @TestPropertySource(locations = "classpath:config/application_e2e.yaml")
 @SpringBootTest
-@Slf4j
-public class ProcessCaseFileSetup {
+class ProcessCaseFileSetup {
 
     private static final String outputdir = "src/test/resources/updates";
     private static final String CASE_REF_TEST_1 = "SC001/19/";
     private static final String CASE_REF_TEST_2 = "SC001/20/";
 
-    @Autowired
     private SftpChannelAdapter sftpChannelAdapter;
 
-    @Autowired
     private List<PreDeployableTestData> preDeployable;
 
+    @Autowired
+    ProcessCaseFileSetup(SftpChannelAdapter sftpChannelAdapter, List<PreDeployableTestData> preDeployable) {
+        this.sftpChannelAdapter = sftpChannelAdapter;
+        this.preDeployable = preDeployable;
+    }
+
     @Test
-    public void setup() throws ParserConfigurationException, TransformerException, IOException, SftpException {
+    void setup() throws ParserConfigurationException, TransformerException, IOException, SftpException {
         cleanSftpFiles();
         writeXmlToSftp();
         GenerateXml.generateXmlForAppeals();
