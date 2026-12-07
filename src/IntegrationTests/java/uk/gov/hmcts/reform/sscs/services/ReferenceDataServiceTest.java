@@ -19,9 +19,9 @@ class ReferenceDataServiceTest {
     @MockitoBean
     private SftpChannelAdapter channelAdapter;
 
-    private VenueDataLoader venueDataLoader;
+    private final VenueDataLoader venueDataLoader;
 
-    private RefDataRepository refDataRepo;
+    private final RefDataRepository refDataRepo;
 
     private ReferenceDataService referenceDataService;
 

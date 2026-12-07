@@ -77,9 +77,9 @@ class ProcessCaseTest {
     @MockitoBean
     private RefDataRepository refDataRepository;
 
-    private ReferenceDataService referenceDataService;
+    private final ReferenceDataService referenceDataService;
 
-    private CaseLoaderService caseLoaderService;
+    private final CaseLoaderService caseLoaderService;
 
     @Autowired
     ProcessCaseTest(ReferenceDataService referenceDataService, CaseLoaderService caseLoaderService) {

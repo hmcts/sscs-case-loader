@@ -38,17 +38,17 @@ class UpdateCcdCaseDataTest {
     @Mock
     private UpdateEvents updateEvents;
 
-    private static SscsCaseData SSCS_CASE_DATA_WITH_NULL_APPEAL = SscsCaseData.builder()
+    private static final SscsCaseData SSCS_CASE_DATA_WITH_NULL_APPEAL = SscsCaseData.builder()
         .appeal(null)
         .build();
-    private static SscsCaseData SSCS_CASE_DATA_WITH_APPEAL = SscsCaseData.builder()
+    private static final SscsCaseData SSCS_CASE_DATA_WITH_APPEAL = SscsCaseData.builder()
         .appeal(Appeal.builder().build())
         .build();
-    private static SscsCaseData SSCS_CASE_DATA_WITH_NULL_APPEAL_AND_NULL_RPC =
+    private static final SscsCaseData SSCS_CASE_DATA_WITH_NULL_APPEAL_AND_NULL_RPC =
         SSCS_CASE_DATA_WITH_NULL_APPEAL.toBuilder()
             .regionalProcessingCenter(null)
             .build();
-    private static SscsCaseData SSCS_CASE_DATA_WITH_APPEAL_AND_RPC =
+    private static final SscsCaseData SSCS_CASE_DATA_WITH_APPEAL_AND_RPC =
         SSCS_CASE_DATA_WITH_APPEAL.toBuilder()
             .regionalProcessingCenter(RegionalProcessingCenter.builder().build())
             .build();

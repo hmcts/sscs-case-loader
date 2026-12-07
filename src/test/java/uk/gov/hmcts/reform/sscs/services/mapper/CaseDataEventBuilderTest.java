@@ -28,7 +28,6 @@ import uk.gov.hmcts.reform.sscs.ccd.domain.Event;
 import uk.gov.hmcts.reform.sscs.ccd.domain.EventDetails;
 import uk.gov.hmcts.reform.sscs.ccd.domain.SscsCaseDetails;
 import uk.gov.hmcts.reform.sscs.ccd.service.CcdService;
-import uk.gov.hmcts.reform.sscs.ccd.service.SscsCcdConvertService;
 import uk.gov.hmcts.reform.sscs.idam.IdamService;
 import uk.gov.hmcts.reform.sscs.idam.IdamTokens;
 import uk.gov.hmcts.reform.sscs.models.GapsEvent;
@@ -56,7 +55,6 @@ class CaseDataEventBuilderTest extends CaseDataBuilderBase {
 
     private CaseDataEventBuilder caseDataEventBuilder;
     private List<Event> events;
-    private String ignoreHearingPostponedBeforeDateProperty = "2020-12-07";
 
     @BeforeEach
     void setUp() {
@@ -67,7 +65,7 @@ class CaseDataEventBuilderTest extends CaseDataBuilderBase {
             .build();
         lenient().when(idamService.getIdamTokens()).thenReturn(idamTokens);
 
-        SscsCcdConvertService sscsCcdConvertService = new SscsCcdConvertService();
+        String ignoreHearingPostponedBeforeDateProperty = "2020-12-07";
         caseDataEventBuilder = new CaseDataEventBuilder(ccdService, idamService, postponedEventInferredFromDelta,
             postponedEventInferredFromCcd, ignoreHearingPostponedBeforeDateProperty, true, true);
     }
@@ -101,10 +99,10 @@ class CaseDataEventBuilderTest extends CaseDataBuilderBase {
         hearings.add(hearing);
         AppealCase appealCase = AppealCase.builder().hearing(hearings).build();
 
-        List<Event> events = caseDataEventBuilder.buildAdjournedEvents(appealCase);
+        List<Event> adjournedEvents = caseDataEventBuilder.buildAdjournedEvents(appealCase);
 
-        assertThat(events).hasSize(1);
-        EventDetails event = events.get(0).getValue();
+        assertThat(adjournedEvents).hasSize(1);
+        EventDetails event = adjournedEvents.getFirst().getValue();
 
         assertThat(event.getType()).isEqualTo(GapsEvent.HEARING_ADJOURNED.getType());
         assertThat(event.getDescription()).isEqualTo(GapsEvent.HEARING_ADJOURNED.getDescription());
@@ -118,10 +116,10 @@ class CaseDataEventBuilderTest extends CaseDataBuilderBase {
         hearings.add(hearing);
         AppealCase appealCase = AppealCase.builder().hearing(hearings).build();
 
-        List<Event> events = caseDataEventBuilder.buildAdjournedEvents(appealCase);
+        List<Event> adjournedEvents = caseDataEventBuilder.buildAdjournedEvents(appealCase);
 
-        assertThat(events).hasSize(1);
-        EventDetails event = events.get(0).getValue();
+        assertThat(adjournedEvents).hasSize(1);
+        EventDetails event = adjournedEvents.getFirst().getValue();
 
         assertThat(event.getType()).isEqualTo(GapsEvent.HEARING_ADJOURNED.getType());
         assertThat(event.getDescription()).isEqualTo(GapsEvent.HEARING_ADJOURNED.getDescription());
@@ -137,10 +135,10 @@ class CaseDataEventBuilderTest extends CaseDataBuilderBase {
         hearings.add(hearing);
         AppealCase appealCase = AppealCase.builder().hearing(hearings).build();
 
-        List<Event> events = caseDataEventBuilder.buildAdjournedEvents(appealCase);
+        List<Event> adjournedEvents = caseDataEventBuilder.buildAdjournedEvents(appealCase);
 
-        assertThat(events).hasSize(1);
-        EventDetails event = events.get(0).getValue();
+        assertThat(adjournedEvents).hasSize(1);
+        EventDetails event = adjournedEvents.getFirst().getValue();
 
         assertThat(event.getType()).isEqualTo(GapsEvent.HEARING_ADJOURNED.getType());
         assertThat(event.getDescription()).isEqualTo(GapsEvent.HEARING_ADJOURNED.getDescription());
@@ -155,18 +153,18 @@ class CaseDataEventBuilderTest extends CaseDataBuilderBase {
         hearings.add(hearing);
         AppealCase appealCase = AppealCase.builder().hearing(hearings).build();
 
-        List<Event> events = caseDataEventBuilder.buildAdjournedEvents(appealCase);
+        List<Event> adjournedEvents = caseDataEventBuilder.buildAdjournedEvents(appealCase);
 
-        assertThat(events).isEmpty();
+        assertThat(adjournedEvents).isEmpty();
     }
 
     @Test
     void shouldReturnEmptyListIfThereAreNoHearing() {
         AppealCase appealCase = AppealCase.builder().build();
 
-        List<Event> events = caseDataEventBuilder.buildAdjournedEvents(appealCase);
+        List<Event> adjournedEvents = caseDataEventBuilder.buildAdjournedEvents(appealCase);
 
-        assertThat(events).isEqualTo(Collections.EMPTY_LIST);
+        assertThat(adjournedEvents).isEqualTo(Collections.EMPTY_LIST);
     }
 
     @Test
@@ -178,9 +176,9 @@ class CaseDataEventBuilderTest extends CaseDataBuilderBase {
         hearings.add(hearing2);
         AppealCase appealCase = AppealCase.builder().hearing(hearings).build();
 
-        List<Event> events = caseDataEventBuilder.buildAdjournedEvents(appealCase);
+        List<Event> adjournedEvents = caseDataEventBuilder.buildAdjournedEvents(appealCase);
 
-        assertThat(events).hasSize(1);
+        assertThat(adjournedEvents).hasSize(1);
     }
 
     @Test
@@ -202,7 +200,7 @@ class CaseDataEventBuilderTest extends CaseDataBuilderBase {
 
         assertThat(events).as("Events size expected is 1 here").hasSize(1);
         assertThat(GapsEvent.HEARING_POSTPONED.getType())
-            .as("Postponed event is expected here").isEqualTo(events.get(0).getValue().getType());
+            .as("Postponed event is expected here").isEqualTo(events.getFirst().getValue().getType());
     }
 
     @Test
@@ -257,8 +255,8 @@ class CaseDataEventBuilderTest extends CaseDataBuilderBase {
             ))
             .build();
 
-        when(postponedEventInferredFromDelta.matchToHearingId(eq(appeal.getPostponementRequests()),
-            eq(appeal.getHearing()))).thenReturn(false);
+        when(postponedEventInferredFromDelta.matchToHearingId(appeal.getPostponementRequests(),
+            appeal.getHearing())).thenReturn(false);
 
         SscsCaseDetails caseDetails = CaseDetailsUtils.getSscsCaseDetails(CASE_DETAILS_WITH_HEARINGS_JSON);
         when(ccdService.findCaseBy(anyString(), anyString(), any(IdamTokens.class)))
@@ -312,8 +310,8 @@ class CaseDataEventBuilderTest extends CaseDataBuilderBase {
             ))
             .build();
 
-        when(postponedEventInferredFromDelta.matchToHearingId(eq(appeal.getPostponementRequests()),
-            eq(appeal.getHearing()))).thenReturn(true);
+        when(postponedEventInferredFromDelta.matchToHearingId(appeal.getPostponementRequests(),
+            appeal.getHearing())).thenReturn(true);
 
         events = caseDataEventBuilder.buildPostponedEvent(appeal);
 
@@ -328,9 +326,9 @@ class CaseDataEventBuilderTest extends CaseDataBuilderBase {
                 anyList());
 
         assertThat(events).as("One postponed event expected here").hasSize(1);
-        assertThat(events.get(0).getValue().getType())
+        assertThat(events.getFirst().getValue().getType())
             .as("type expected is postponed").isEqualTo(GapsEvent.HEARING_POSTPONED.getType());
-        LocalDateTime actualPostponedDate = LocalDateTime.parse(events.get(0).getValue().getDate());
+        LocalDateTime actualPostponedDate = LocalDateTime.parse(events.getFirst().getValue().getDate());
         LocalDateTime expectedDate = ZonedDateTime.parse(MINOR_STATUS_ID_27_DATE).toLocalDateTime();
         assertThat(actualPostponedDate).isEqualTo(expectedDate);
     }
@@ -365,8 +363,8 @@ class CaseDataEventBuilderTest extends CaseDataBuilderBase {
             ))
             .build();
 
-        when(postponedEventInferredFromDelta.matchToHearingId(eq(appeal.getPostponementRequests()),
-            eq(appeal.getHearing()))).thenReturn(true);
+        when(postponedEventInferredFromDelta.matchToHearingId(appeal.getPostponementRequests(),
+            appeal.getHearing())).thenReturn(true);
 
         events = caseDataEventBuilder.buildPostponedEvent(appeal);
 
@@ -381,9 +379,9 @@ class CaseDataEventBuilderTest extends CaseDataBuilderBase {
                 anyList());
 
         assertThat(events).as("One postponed event expected here").hasSize(1);
-        assertThat(events.get(0).getValue().getType())
+        assertThat(events.getFirst().getValue().getType())
             .as("type expected is postponed").isEqualTo(GapsEvent.HEARING_POSTPONED.getType());
-        LocalDateTime actualPostponedDate = LocalDateTime.parse(events.get(0).getValue().getDate());
+        LocalDateTime actualPostponedDate = LocalDateTime.parse(events.getFirst().getValue().getDate());
         LocalDateTime expectedDate = ZonedDateTime.parse(MINOR_STATUS_ID_27_DATE).toLocalDateTime();
         assertThat(actualPostponedDate).isEqualTo(expectedDate);
     }
@@ -420,8 +418,8 @@ class CaseDataEventBuilderTest extends CaseDataBuilderBase {
             ))
             .build();
 
-        when(postponedEventInferredFromDelta.matchToHearingId(eq(appeal.getPostponementRequests()),
-            eq(appeal.getHearing()))).thenReturn(false);
+        when(postponedEventInferredFromDelta.matchToHearingId(appeal.getPostponementRequests(),
+            appeal.getHearing())).thenReturn(false);
 
         SscsCaseDetails caseDetails = CaseDetailsUtils.getSscsCaseDetails(CASE_DETAILS_WITH_HEARINGS_JSON);
         when(ccdService.findCaseBy(anyString(), anyString(), any(IdamTokens.class)))
@@ -443,9 +441,9 @@ class CaseDataEventBuilderTest extends CaseDataBuilderBase {
                 anyList());
 
         assertThat(events).as("One postponed event expected here").hasSize(1);
-        assertThat(events.get(0).getValue().getType())
+        assertThat(events.getFirst().getValue().getType())
             .as("type expected is postponed").isEqualTo(GapsEvent.HEARING_POSTPONED.getType());
-        LocalDateTime actualPostponedDate = LocalDateTime.parse(events.get(0).getValue().getDate());
+        LocalDateTime actualPostponedDate = LocalDateTime.parse(events.getFirst().getValue().getDate());
         LocalDateTime expectedDate = ZonedDateTime.parse(MINOR_STATUS_ID_27_DATE).toLocalDateTime();
         assertThat(actualPostponedDate).isEqualTo(expectedDate);
     }
@@ -463,10 +461,10 @@ class CaseDataEventBuilderTest extends CaseDataBuilderBase {
             .hearing(hearings)
             .build();
 
-        List<Event> events = caseDataEventBuilder.buildPostponedEvent(appealCase);
+        List<Event> postponedEvents = caseDataEventBuilder.buildPostponedEvent(appealCase);
 
-        assertThat(events).hasSize(1);
-        EventDetails event = events.get(0).getValue();
+        assertThat(postponedEvents).hasSize(1);
+        EventDetails event = postponedEvents.getFirst().getValue();
 
         assertThat(event.getType()).isEqualTo(GapsEvent.HEARING_POSTPONED.getType());
         assertThat(event.getDescription()).isEqualTo(GapsEvent.HEARING_POSTPONED.getDescription());
@@ -487,10 +485,10 @@ class CaseDataEventBuilderTest extends CaseDataBuilderBase {
             .hearing(hearings)
             .build();
 
-        List<Event> events = caseDataEventBuilder.buildPostponedEvent(appealCase);
+        List<Event> postponedEvents = caseDataEventBuilder.buildPostponedEvent(appealCase);
 
-        assertThat(events).hasSize(1);
-        EventDetails event = events.get(0).getValue();
+        assertThat(postponedEvents).hasSize(1);
+        EventDetails event = postponedEvents.getFirst().getValue();
 
         assertThat(event.getType()).isEqualTo(GapsEvent.HEARING_POSTPONED.getType());
         assertThat(event.getDescription()).isEqualTo(GapsEvent.HEARING_POSTPONED.getDescription());
@@ -512,10 +510,10 @@ class CaseDataEventBuilderTest extends CaseDataBuilderBase {
             .hearing(hearings)
             .build();
 
-        List<Event> events = caseDataEventBuilder.buildPostponedEvent(appealCase);
+        List<Event> postponedEvents = caseDataEventBuilder.buildPostponedEvent(appealCase);
 
-        assertThat(events).hasSize(1);
-        EventDetails event = events.get(0).getValue();
+        assertThat(postponedEvents).hasSize(1);
+        EventDetails event = postponedEvents.getFirst().getValue();
 
         assertThat(event.getType()).isEqualTo(GapsEvent.HEARING_POSTPONED.getType());
         assertThat(event.getDescription()).isEqualTo(GapsEvent.HEARING_POSTPONED.getDescription());
@@ -537,9 +535,9 @@ class CaseDataEventBuilderTest extends CaseDataBuilderBase {
             .hearing(hearings)
             .build();
 
-        List<Event> events = caseDataEventBuilder.buildPostponedEvent(appealCase);
+        List<Event> postponedEvents = caseDataEventBuilder.buildPostponedEvent(appealCase);
 
-        assertThat(events).isEmpty();
+        assertThat(postponedEvents).isEmpty();
     }
 
     /*
@@ -586,7 +584,7 @@ class CaseDataEventBuilderTest extends CaseDataBuilderBase {
 
         assertThat(events).as("expected one postponed event here").hasSize(1);
         LocalDateTime expectedDate = ZonedDateTime.parse(RESPONSE_RECEIVED_DATE).toLocalDateTime();
-        LocalDateTime actualDate = LocalDateTime.parse(events.get(0).getValue().getDate());
+        LocalDateTime actualDate = LocalDateTime.parse(events.getFirst().getValue().getDate());
         assertThat(actualDate).as("event date must be equal to major status 18 date").isEqualTo(expectedDate);
     }
 
@@ -642,7 +640,7 @@ class CaseDataEventBuilderTest extends CaseDataBuilderBase {
         LocalDateTime expectedDateOfPostponedComingFromMajorStatus = ZonedDateTime.parse(RESPONSE_RECEIVED_DATE)
             .toLocalDateTime();
         LocalDateTime actualDateOfPostponedComingFromMajorStatus = LocalDateTime.parse(
-            events.get(0).getValue().getDate());
+            events.getFirst().getValue().getDate());
         assertThat(actualDateOfPostponedComingFromMajorStatus)
             .as("event date must be equal to major status 18 date")
             .isEqualTo(expectedDateOfPostponedComingFromMajorStatus);
@@ -676,14 +674,14 @@ class CaseDataEventBuilderTest extends CaseDataBuilderBase {
             ))
             .build();
 
-        List<Event> events = caseDataEventBuilder.buildMajorStatusEvents(appealCase);
+        List<Event> majorStatusEvents = caseDataEventBuilder.buildMajorStatusEvents(appealCase);
 
-        assertThat(events).hasSize(3);
-        assertThat(events.get(0).getValue().getDate())
+        assertThat(majorStatusEvents).hasSize(3);
+        assertThat(majorStatusEvents.getFirst().getValue().getDate())
             .isEqualTo(appealReceivedEventDateTime.toLocalDateTime().toString());
-        assertThat(events.get(1).getValue().getDate())
+        assertThat(majorStatusEvents.get(1).getValue().getDate())
             .isEqualTo(responseReceivedEventDateTime.toLocalDateTime().toString());
-        assertThat(events.get(2).getValue().getDate())
+        assertThat(majorStatusEvents.get(2).getValue().getDate())
             .isEqualTo(hearingBookedEventDateTime.toLocalDateTime().toString());
 
     }
@@ -711,14 +709,14 @@ class CaseDataEventBuilderTest extends CaseDataBuilderBase {
                 ))
                 .build();
 
-        List<Event> events = caseDataEventBuilder.buildMajorStatusEvents(appealCase);
+        List<Event> majorStatusEvents = caseDataEventBuilder.buildMajorStatusEvents(appealCase);
 
-        assertThat(events).hasSize(3);
-        assertThat(events.get(0).getValue().getDate())
+        assertThat(majorStatusEvents).hasSize(3);
+        assertThat(majorStatusEvents.getFirst().getValue().getDate())
             .isEqualTo(appealReceivedEventDateTime.toLocalDateTime().toString());
-        assertThat(events.get(1).getValue().getDate())
+        assertThat(majorStatusEvents.get(1).getValue().getDate())
             .isEqualTo(responseReceivedEventDateTime.toLocalDateTime().toString());
-        assertThat(events.get(2).getValue().getDate())
+        assertThat(majorStatusEvents.get(2).getValue().getDate())
             .isEqualTo(hearingBookedEventDateTime.toLocalDateTime().toString());
 
     }
@@ -771,11 +769,11 @@ class CaseDataEventBuilderTest extends CaseDataBuilderBase {
         when(postponedEventInferredFromCcd.matchToHearingId(eq(appealCase.getPostponementRequests()),
             anyList())).thenReturn(true);
 
-        List<Event> events = caseDataEventBuilder.buildPostponedEvent(appealCase);
-        assertThat(events.size() == 3).isTrue();
-        assertThat(events.get(0).getValue().getDate())
+        List<Event> postponedEvents = caseDataEventBuilder.buildPostponedEvent(appealCase);
+        assertThat(postponedEvents).hasSize(3);
+        assertThat(postponedEvents.getFirst().getValue().getDate())
             .isEqualTo(hearingPostponedEventDateTime.toLocalDateTime().toString());
-        assertThat(events.get(1).getValue().getDate())
+        assertThat(postponedEvents.get(1).getValue().getDate())
             .isEqualTo(hearingPostponedEventDateTime2.toLocalDateTime().toString());
     }
 

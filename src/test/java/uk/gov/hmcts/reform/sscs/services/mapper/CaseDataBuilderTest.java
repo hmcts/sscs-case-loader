@@ -230,7 +230,7 @@ class CaseDataBuilderTest extends CaseDataBuilderBase {
 
         List<Hearing> hearings = caseDataBuilder.buildHearings(appeal);
 
-        Hearing hearing = hearings.get(0);
+        Hearing hearing = hearings.getFirst();
 
         assertThat(hearing.getValue().getAdjourned()).isEqualTo(NO);
         assertThat(hearing.getValue().getHearingDate()).isEqualTo("2017-05-24");
@@ -264,8 +264,8 @@ class CaseDataBuilderTest extends CaseDataBuilderBase {
 
         List<Hearing> hearingList = caseDataBuilder.buildHearings(appeal);
 
-        assertThat(hearingList.get(0).getValue().getHearingId()).isEqualTo("id");
-        assertThat(hearingList.get(0).getValue().getVenueId()).isEqualTo("venue");
+        assertThat(hearingList.getFirst().getValue().getHearingId()).isEqualTo("id");
+        assertThat(hearingList.getFirst().getValue().getVenueId()).isEqualTo("venue");
     }
 
     @Test

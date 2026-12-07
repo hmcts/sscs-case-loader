@@ -46,8 +46,8 @@ class CaseDataEventBuilderTest extends CaseDataBuilderBaseTest {
     private CoreCaseDataApi coreCaseDataApi;
     @MockitoBean
     private IdamService idamService;
-    private CaseDataEventBuilder caseDataEventBuilder;
-    private CcdRequestDetails ccdRequestDetails;
+    private final CaseDataEventBuilder caseDataEventBuilder;
+    private final CcdRequestDetails ccdRequestDetails;
 
     private static final String CASE_DETAILS_WITH_HEARINGS_JSON = "src/test/resources/CaseDetailsWithHearings.json";
     private List<Event> events;
@@ -87,7 +87,7 @@ class CaseDataEventBuilderTest extends CaseDataBuilderBaseTest {
            Then NO postponed element is created
         */
     @Test
-    void givenScenario1ThenNoPostponedEventIsNotCreated() throws Exception {
+    void givenScenario1ThenNoPostponedEventIsNotCreated() {
         appeal = AppealCase.builder()
             .appealCaseCaseCodeId("1")
             .appealCaseRefNum("SC068/17/00011")
@@ -146,9 +146,9 @@ class CaseDataEventBuilderTest extends CaseDataBuilderBaseTest {
         events = caseDataEventBuilder.buildPostponedEvent(appeal);
 
         assertThat(events).as("One postponed event expected here").hasSize(1);
-        assertThat(events.get(0).getValue().getType()).as("type expected is postponed")
+        assertThat(events.getFirst().getValue().getType()).as("type expected is postponed")
             .isEqualTo(GapsEvent.HEARING_POSTPONED.getType());
-        LocalDateTime actualPostponedDate = LocalDateTime.parse(events.get(0).getValue().getDate());
+        LocalDateTime actualPostponedDate = LocalDateTime.parse(events.getFirst().getValue().getDate());
         LocalDateTime expectedDate = ZonedDateTime.parse(MINOR_STATUS_ID_27_DATE).toLocalDateTime();
         assertThat(actualPostponedDate).isEqualTo(expectedDate);
     }
@@ -162,7 +162,7 @@ class CaseDataEventBuilderTest extends CaseDataBuilderBaseTest {
       Then one postponed element is created
    */
     @Test
-    void givenScenario3ThenPostponedIsCreated() throws Exception {
+    void givenScenario3ThenPostponedIsCreated() {
         appeal = AppealCase.builder()
             .appealCaseCaseCodeId("1")
             .appealCaseRefNum("SC068/17/00011")
@@ -182,9 +182,9 @@ class CaseDataEventBuilderTest extends CaseDataBuilderBaseTest {
         events = caseDataEventBuilder.buildPostponedEvent(appeal);
 
         assertThat(events).as("One postponed event expected here").hasSize(1);
-        assertThat(events.get(0).getValue().getType()).as("type expected is postponed")
+        assertThat(events.getFirst().getValue().getType()).as("type expected is postponed")
             .isEqualTo(GapsEvent.HEARING_POSTPONED.getType());
-        LocalDateTime actualPostponedDate = LocalDateTime.parse(events.get(0).getValue().getDate());
+        LocalDateTime actualPostponedDate = LocalDateTime.parse(events.getFirst().getValue().getDate());
         LocalDateTime expectedDate = ZonedDateTime.parse(MINOR_STATUS_ID_27_DATE).toLocalDateTime();
         assertThat(actualPostponedDate).isEqualTo(expectedDate);
     }
@@ -206,7 +206,7 @@ class CaseDataEventBuilderTest extends CaseDataBuilderBaseTest {
        Then create a Postponed event with major status date_set
     */
     @Test
-    void givenScenario4ThenPostponedIsCreated() throws IOException {
+    void givenScenario4ThenPostponedIsCreated() {
         appeal = AppealCase.builder()
             .appealCaseCaseCodeId("1")
             .appealCaseRefNum("SC068/17/00011")
@@ -226,7 +226,7 @@ class CaseDataEventBuilderTest extends CaseDataBuilderBaseTest {
 
         assertThat(events).as("expected one postponed event here").hasSize(1);
         LocalDateTime expectedDate = ZonedDateTime.parse(RESPONSE_RECEIVED_DATE).toLocalDateTime();
-        LocalDateTime actualDate = LocalDateTime.parse(events.get(0).getValue().getDate());
+        LocalDateTime actualDate = LocalDateTime.parse(events.getFirst().getValue().getDate());
         assertThat(actualDate).as("event date must be equal to major status 18 date").isEqualTo(expectedDate);
     }
 
@@ -236,7 +236,7 @@ class CaseDataEventBuilderTest extends CaseDataBuilderBaseTest {
    Then two postponed events should be created
     */
     @Test
-    void givenScenario5Then2PostponedEventsAreCreated() throws IOException {
+    void givenScenario5Then2PostponedEventsAreCreated() {
         appeal = AppealCase.builder()
             .appealCaseCaseCodeId("1")
             .appealCaseRefNum("SC068/17/00011")
@@ -263,7 +263,7 @@ class CaseDataEventBuilderTest extends CaseDataBuilderBaseTest {
         LocalDateTime expectedDateOfPostponedComingFromMajorStatus = ZonedDateTime.parse(RESPONSE_RECEIVED_DATE)
             .toLocalDateTime();
         LocalDateTime actualDateOfPostponedComingFromMajorStatus = LocalDateTime.parse(
-            events.get(0).getValue().getDate());
+            events.getFirst().getValue().getDate());
         assertThat(actualDateOfPostponedComingFromMajorStatus).as("event date must be equal to major status 18 date")
             .isEqualTo(expectedDateOfPostponedComingFromMajorStatus);
 

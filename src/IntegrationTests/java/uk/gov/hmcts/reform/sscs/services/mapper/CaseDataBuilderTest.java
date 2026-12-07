@@ -54,7 +54,7 @@ class CaseDataBuilderTest extends CaseDataBuilderBaseTest {
         events = caseDataBuilder.buildEvent(appealCaseWithMinorStatusId27AndPostponedRequestAndMajorStatuses);
 
         assertThat(events).as("events size only has 1 element").hasSizeGreaterThan(1);
-        EventDetails actualMostRecentEvent = events.get(0).getValue();
+        EventDetails actualMostRecentEvent = events.getFirst().getValue();
         assertThat(actualMostRecentEvent.getType()).as("expected most recent Event is wrong")
             .isEqualTo(GapsEvent.HEARING_POSTPONED.getType());
     }
