@@ -1,4 +1,4 @@
-package uk.gov.hmcts.reform.sscs.golden;
+package uk.gov.hmcts.reform.sscs.snapshots;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

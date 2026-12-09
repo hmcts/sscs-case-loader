@@ -1,4 +1,4 @@
-package uk.gov.hmcts.reform.sscs.golden;
+package uk.gov.hmcts.reform.sscs.snapshots;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.MapperFeature;
@@ -9,10 +9,12 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import lombok.experimental.UtilityClass;
 
-@UtilityClass
 public final class MapperFingerprint {
+
+    private MapperFingerprint() {
+
+    }
 
     public static List<String> discoverableModules() {
         return ObjectMapper.findModules().stream()

@@ -1,4 +1,4 @@
-package uk.gov.hmcts.reform.sscs.golden;
+package uk.gov.hmcts.reform.sscs.snapshots;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.fail;
@@ -13,9 +13,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-public final class GoldenFiles {
+public final class SnapshotFiles {
 
-    static final Path GOLDEN_DIR = Path.of("src", "test", "resources", "golden");
+    static final Path SNAPSHOT_DIR = Path.of("src", "test", "resources", "payload-snapshots");
 
     private static final ObjectMapper CANONICAL = new ObjectMapper()
         .enable(SerializationFeature.INDENT_OUTPUT)
@@ -24,11 +24,11 @@ public final class GoldenFiles {
     private static final ObjectMapper FORMATTER = new ObjectMapper()
         .enable(SerializationFeature.INDENT_OUTPUT);
 
-    private GoldenFiles() {
+    private SnapshotFiles() {
     }
 
     public static boolean updateRequested() {
-        return "true".equalsIgnoreCase(System.getenv("GOLDEN_UPDATE"));
+        return "true".equalsIgnoreCase(System.getenv("SNAPSHOT_UPDATE"));
     }
 
     public static String canonical(Object value) {
@@ -36,7 +36,7 @@ public final class GoldenFiles {
             Object sortable = CANONICAL.convertValue(value, Object.class);
             return CANONICAL.writeValueAsString(sortable).replace("\r\n", "\n") + "\n";
         } catch (JsonProcessingException e) {
-            throw new IllegalStateException("Cannot serialise golden value", e);
+            throw new IllegalStateException("Cannot serialise snapshot value", e);
         }
     }
 
@@ -52,8 +52,8 @@ public final class GoldenFiles {
         return CANONICAL;
     }
 
-    public static void assertMatchesGolden(String relativePath, String actual) {
-        Path file = GOLDEN_DIR.resolve(relativePath);
+    public static void assertMatchesSnapshot(String relativePath, String actual) {
+        Path file = SNAPSHOT_DIR.resolve(relativePath);
         try {
             if (updateRequested()) {
                 Files.createDirectories(file.getParent());
@@ -61,14 +61,14 @@ public final class GoldenFiles {
                 return;
             }
             if (!Files.exists(file)) {
-                fail("Golden file %s is missing. Generate it on the pre-upgrade code with "
-                         + "GOLDEN_UPDATE=true ./gradlew test --tests <TestClass> --rerun, review and commit it.",
+                fail("Snapshot file %s is missing. Generate it on the pre-upgrade code with "
+                         + "SNAPSHOT_UPDATE=true ./gradlew test --tests <TestClass> --rerun, review and commit it.",
                      file);
             }
             String expected = Files.readString(file, StandardCharsets.UTF_8);
             assertThat(reformat(actual))
-                .as("Behaviour differs from golden file %s. If the change is intended, regenerate with "
-                        + "GOLDEN_UPDATE=true and explain the diff in the PR.", file)
+                .as("Behaviour differs from snapshot file %s. If the change is intended, regenerate with "
+                        + "SNAPSHOT_UPDATE=true and explain the diff in the PR.", file)
                 .isEqualTo(reformat(expected));
         } catch (IOException e) {
             throw new UncheckedIOException(e);

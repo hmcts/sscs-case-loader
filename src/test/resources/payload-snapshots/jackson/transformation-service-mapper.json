@@ -1,9 +1,9 @@
 {
   "deserialization" : {
-    "ACCEPT_SINGLE_VALUE_AS_ARRAY" : false,
+    "ACCEPT_SINGLE_VALUE_AS_ARRAY" : true,
     "ADJUST_DATES_TO_CONTEXT_TIME_ZONE" : true,
     "FAIL_ON_NULL_FOR_PRIMITIVES" : false,
-    "FAIL_ON_UNKNOWN_PROPERTIES" : true,
+    "FAIL_ON_UNKNOWN_PROPERTIES" : false,
     "READ_UNKNOWN_ENUM_VALUES_AS_NULL" : false,
     "READ_UNKNOWN_ENUM_VALUES_USING_DEFAULT_VALUE" : false,
     "USE_BIG_DECIMAL_FOR_FLOATS" : false
@@ -11,7 +11,7 @@
   "mapper" : {
     "ACCEPT_CASE_INSENSITIVE_ENUMS" : false,
     "ACCEPT_CASE_INSENSITIVE_PROPERTIES" : false,
-    "DEFAULT_VIEW_INCLUSION" : true,
+    "DEFAULT_VIEW_INCLUSION" : false,
     "SORT_PROPERTIES_ALPHABETICALLY" : false
   },
   "propertyNamingStrategy" : "none",
