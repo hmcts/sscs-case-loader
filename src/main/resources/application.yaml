@@ -66,6 +66,8 @@ sscs.case.loader:
   startHour: ${CASE_LOADER_START_HOUR:21}
   endHour: ${CASE_LOADER_END_HOUR:7}
 
+sscs.reference-data.fail-fast: true
+
 logging.level:
   org.springframework.web: ${LOG_LEVEL_SPRING_WEB:INFO}
   uk.gov.hmcts.reform.sscs: ${LOG_LEVEL_SSCS:INFO}
