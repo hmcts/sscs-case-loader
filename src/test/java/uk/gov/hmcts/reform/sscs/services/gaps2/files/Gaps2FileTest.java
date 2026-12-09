@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
-import java.util.Collections;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -49,7 +48,7 @@ class Gaps2FileTest {
         Gaps2File delta3 = getReferenceFile(now.plusDays(1));
 
         List<Gaps2File> files = newArrayList(delta3, delta2, delta1, ref3, ref2, ref1);
-        Collections.sort(files);
+        files.sort(null);
 
         assertThat(files.get(0)).isEqualTo(ref1);
         assertThat(files.get(1)).isEqualTo(delta1);
@@ -58,10 +57,8 @@ class Gaps2FileTest {
         assertThat(files.get(4)).isEqualTo(ref3);
         assertThat(files.get(5)).isEqualTo(delta3);
 
-        assertThat(delta1).isEqualTo(delta1);
-        assertThat(delta1).isNotNull();
-
-        assertThat(delta2.hashCode()).isEqualTo(delta2.getName().hashCode());
+        assertThat(delta1).hasSameHashCodeAs(delta1.getName());
+        assertThat(delta2).hasSameHashCodeAs(delta2.getName());
     }
 
     @Test

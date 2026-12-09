@@ -4,8 +4,8 @@ import static com.google.common.collect.Lists.newArrayList;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 
-import com.jcraft.jsch.SftpException;
 import java.io.InputStream;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -46,7 +46,7 @@ class SftpSshServiceTest {
     }
 
     @Test
-    void shouldReturnListOfFilesGivenFilesOnSftpServer() throws Exception {
+    void shouldReturnListOfFilesGivenFilesOnSftpServer() {
         List<Gaps2File> gaps2Files = service.getFiles();
 
         assertThat(gaps2Files.get(0)).isEqualTo(file);
@@ -54,24 +54,24 @@ class SftpSshServiceTest {
     }
 
     @Test
-    void shouldReturnStreamGivenGaps2File() throws Exception {
+    void shouldReturnStreamGivenGaps2File() {
         assertThat(service.readExtractFile(file)).isEqualTo(is);
     }
 
     @Test
-    void shouldMoveFileToProcessedDirectoryGivenSuccessfullyLoaded() throws SftpException {
+    void shouldMoveFileToProcessedDirectoryGivenSuccessfullyLoaded() {
         service.move(file, true);
         verify(channelAdapter).move(true, "xxx");
     }
 
     @Test
-    void shouldMoveFileToFailedDirectoryGivenLoadFailed() throws SftpException {
+    void shouldMoveFileToFailedDirectoryGivenLoadFailed() {
         service.move(file, false);
         verify(channelAdapter).move(false, "xxx");
     }
 
     @Test
-    void shouldGetInputStreamGivenFileName() throws Exception {
+    void shouldGetInputStreamGivenFileName() {
 
         InputStream result = service.readExtractFile(file);
         assertThat(result).isEqualTo(is);
@@ -79,6 +79,9 @@ class SftpSshServiceTest {
 
     @Test
     void shouldCloseChannelAdapter() {
-        channelAdapter.close();
+        service.closeChannelAdapter();
+
+        verify(channelAdapter).close();
+        verifyNoMoreInteractions(channelAdapter);
     }
 }

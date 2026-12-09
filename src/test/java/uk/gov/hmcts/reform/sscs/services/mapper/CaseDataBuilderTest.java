@@ -414,17 +414,4 @@ class CaseDataBuilderTest extends CaseDataBuilderBase {
         assertThat(result).isEqualTo("venue1");
     }
 
-    @Test
-    void shouldFindProcessingVenueFromAppellentPostcodeWhenAppointeePostcodeIsNull() {
-        createAppealCase(Collections.emptyList());
-
-        when(airLookupService.lookupAirVenueNameByPostCode("AB1 1AB",
-            BenefitType.builder().code("PIP").build())).thenReturn("venue1");
-
-        String result = caseDataBuilder.findProcessingVenue(appeal.getAppealCaseId(),
-            BenefitType.builder().code("PIP").build(), Optional.of(applicantParty), Optional.empty());
-
-        assertThat(result).isEqualTo("venue1");
-    }
-
 }

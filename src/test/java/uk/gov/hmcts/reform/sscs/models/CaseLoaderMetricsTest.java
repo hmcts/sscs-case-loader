@@ -21,11 +21,11 @@ class CaseLoaderMetricsTest {
         CaseLoaderMetrics metrics = new CaseLoaderMetrics();
 
         assertThat(metrics.getFileName()).isNull();
-        assertThat(metrics.getFileSize()).isEqualTo(0);
-        assertThat(metrics.getRecordCount()).isEqualTo(0);
+        assertThat(metrics.getFileSize()).isZero();
+        assertThat(metrics.getRecordCount()).isZero();
         assertThat(metrics.getStartTime()).isNull();
         assertThat(metrics.getEndTime()).isNull();
-        assertThat(metrics.getRunTime()).isEqualTo("");
+        assertThat(metrics.getRunTime()).isEmpty();
 
         // Merge first full metrics
         CaseLoaderMetrics fullFileMetrics1 = new CaseLoaderMetrics();

@@ -103,7 +103,7 @@ public class TransformAppealCaseToCaseDataTest {
             .isEqualTo(caseData.getAppeal().getAppellant().getContact().getEmail());
         assertThat(caseData.getSubscriptions().getAppellantSubscription().getMobile())
             .isEqualTo(caseData.getAppeal().getAppellant().getContact().getMobile());
-        String dob = DateHelper.getValidDateOrTime(appealCase.getParties().get(0).getDob(), true);
+        String dob = DateHelper.getValidDateOrTime(appealCase.getParties().getFirst().getDob(), true);
 
         assertThat(caseData.getAppeal().getAppellant().getIdentity().getDob()).isEqualTo(dob);
     }
@@ -123,8 +123,8 @@ public class TransformAppealCaseToCaseDataTest {
         assertThat(caseData.getRegionalProcessingCenter()).isEqualTo(expectedRegionalProcessingCentre);
         assertThat(caseData.getRegion()).isEqualTo(expectedRegionName);
         assertThat(caseData.getAppeal().getHearingType()).isEqualTo("oral");
-        assertThat(caseData.getSubscriptions().getAppellantSubscription().getEmail()).isEqualTo("");
-        assertThat(caseData.getSubscriptions().getAppellantSubscription().getMobile()).isEqualTo("");
+        assertThat(caseData.getSubscriptions().getAppellantSubscription().getEmail()).isEmpty();
+        assertThat(caseData.getSubscriptions().getAppellantSubscription().getMobile()).isEmpty();
         assertThat(caseData.getSubscriptions().getAppointeeSubscription()).isNotNull();
         assertThat(caseData.getSubscriptions().getAppointeeSubscription().getMobile())
             .isEqualTo(caseData.getAppeal().getAppellant().getAppointee().getContact().getMobile());
@@ -152,7 +152,7 @@ public class TransformAppealCaseToCaseDataTest {
         assertThat(caseData.getSubscriptions().getAppointeeSubscription()).isNotNull();
         assertThat(caseData.getSubscriptions().getAppointeeSubscription().getMobile())
             .isEqualTo(caseData.getAppeal().getAppellant().getAppointee().getContact().getMobile());
-        assertThat(caseData.getSubscriptions().getAppointeeSubscription().getEmail()).isEqualTo("");
+        assertThat(caseData.getSubscriptions().getAppointeeSubscription().getEmail()).isEmpty();
 
         assertThat(caseData.getAppeal().getAppellant().getIdentity().getDob()).isEqualTo("1998-01-01");
     }
@@ -173,7 +173,7 @@ public class TransformAppealCaseToCaseDataTest {
         assertThat(caseData.getRegion()).isEqualTo(expectedRegionName);
         assertThat(caseData.getAppeal().getHearingType()).isEqualTo("oral");
         assertThat(caseData.getSubscriptions().getAppointeeSubscription()).isNotNull();
-        assertThat(caseData.getSubscriptions().getAppointeeSubscription().getMobile()).isEqualTo("");
+        assertThat(caseData.getSubscriptions().getAppointeeSubscription().getMobile()).isEmpty();
         assertThat(caseData.getSubscriptions().getAppointeeSubscription().getEmail())
             .isEqualTo(caseData.getAppeal().getAppellant().getAppointee().getContact().getEmail());
 
@@ -284,7 +284,7 @@ public class TransformAppealCaseToCaseDataTest {
             .build();
 
         String appealCaseJson = IOUtils.toString(Objects.requireNonNull(TransformAppealCaseToCaseDataTest.class
-            .getClassLoader().getResourceAsStream(filename)), StandardCharsets.UTF_8.name()
+            .getClassLoader().getResourceAsStream(filename)), StandardCharsets.UTF_8
         );
 
         return mapper.readerFor(AppealCase.class).readValue(appealCaseJson);

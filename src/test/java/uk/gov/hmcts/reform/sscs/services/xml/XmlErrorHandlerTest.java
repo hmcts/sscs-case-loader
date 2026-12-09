@@ -18,13 +18,14 @@ class XmlErrorHandlerTest {
     }
 
     @Test
-    void givenFatalError_shouldTNothrowException() {
+    void givenFatalError_shouldThrowException() {
         assertThatThrownBy(() -> xmlErrorHandler.fatalError(new SAXParseException("message", null)))
             .isInstanceOf(SAXException.class);
     }
 
     @Test
-    void givenFatalError_shouldThrowException() throws SAXException {
-        xmlErrorHandler.fatalError(new SAXParseException("xml:space", null));
+    void givenFatalErrorAboutXmlSpace_shouldNotThrowException() {
+        assertThatCode(() -> xmlErrorHandler.fatalError(new SAXParseException("xml:space", null)))
+            .doesNotThrowAnyException();
     }
 }
