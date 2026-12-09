@@ -47,12 +47,12 @@ class SftpChannelAdapterTest {
 
     private final SftpSshProperties props = new SftpSshProperties();
 
-    private static final String rname1 = "SSCS_Extract_Reference_2000-01-01-01-01-01.xml";
-    private static final String rname2 = "SSCS_Extract_Reference_2000-01-01-01-01-02.xml";
-    private static final String rname3 = "SSCS_Extract_Reference_2000-01-01-01-01-03.xml";
-    private static final String dname1 = "SSCS_Extract_Delta_2000-01-01-01-01-01.xml";
-    private static final String dname2 = "SSCS_Extract_Delta_2000-01-01-01-01-02.xml";
-    private static final String dname3 = "SSCS_Extract_Delta_2000-01-01-01-01-03.xml";
+    private static final String RNAME_1 = "SSCS_Extract_Reference_2000-01-01-01-01-01.xml";
+    private static final String RNAME_2 = "SSCS_Extract_Reference_2000-01-01-01-01-02.xml";
+    private static final String RNAME_3 = "SSCS_Extract_Reference_2000-01-01-01-01-03.xml";
+    private static final String DNAME_1 = "SSCS_Extract_Delta_2000-01-01-01-01-01.xml";
+    private static final String DNAME_2 = "SSCS_Extract_Delta_2000-01-01-01-01-02.xml";
+    private static final String DNAME_3 = "SSCS_Extract_Delta_2000-01-01-01-01-03.xml";
     private SftpChannelAdapter sftp;
 
     @BeforeEach
@@ -152,23 +152,23 @@ class SftpChannelAdapterTest {
         List<ChannelSftp.LsEntry> lsEntries = newArrayList(entry, entry, entry, entry, entry, entry);
 
         when(entry.getFilename())
-            .thenReturn(rname2)
-            .thenReturn(dname1)
-            .thenReturn(dname2)
-            .thenReturn(dname3)
-            .thenReturn(rname1)
-            .thenReturn(rname3);
+            .thenReturn(RNAME_2)
+            .thenReturn(DNAME_1)
+            .thenReturn(DNAME_2)
+            .thenReturn(DNAME_3)
+            .thenReturn(RNAME_1)
+            .thenReturn(RNAME_3);
 
-        when(channel.ls("*.xml")).thenReturn(new Vector(lsEntries)); //NOPMD
+        when(channel.ls("*.xml")).thenReturn(new Vector<>(lsEntries)); //NOPMD
 
         List<Gaps2File> list = sftp.listIncoming();
         assertThat(list).hasSize(6);
-        assertThat(list.get(0).getName()).isEqualTo(rname1);
-        assertThat(list.get(1).getName()).isEqualTo(dname1);
-        assertThat(list.get(2).getName()).isEqualTo(rname2);
-        assertThat(list.get(3).getName()).isEqualTo(dname2);
-        assertThat(list.get(4).getName()).isEqualTo(rname3);
-        assertThat(list.get(5).getName()).isEqualTo(dname3);
+        assertThat(list.get(0).getName()).isEqualTo(RNAME_1);
+        assertThat(list.get(1).getName()).isEqualTo(DNAME_1);
+        assertThat(list.get(2).getName()).isEqualTo(RNAME_2);
+        assertThat(list.get(3).getName()).isEqualTo(DNAME_2);
+        assertThat(list.get(4).getName()).isEqualTo(RNAME_3);
+        assertThat(list.get(5).getName()).isEqualTo(DNAME_3);
 
         verify(channel).ls("*.xml");
 
@@ -180,13 +180,13 @@ class SftpChannelAdapterTest {
     void shouldReturnFilesGivenProcessedFilesExists() throws Exception {
         List<ChannelSftp.LsEntry> lsEntries = newArrayList(entry, entry);
 
-        when(entry.getFilename()).thenReturn(dname1).thenReturn(dname2);
-        when(channel.ls("processed/*.xml")).thenReturn(new Vector(lsEntries)); //NOPMD
+        when(entry.getFilename()).thenReturn(DNAME_1).thenReturn(DNAME_2);
+        when(channel.ls("processed/*.xml")).thenReturn(new Vector<>(lsEntries)); //NOPMD
 
         List<Gaps2File> list = sftp.listProcessed();
         assertThat(list).hasSize(2);
-        assertThat(list.get(0).getName()).isEqualTo(dname1);
-        assertThat(list.get(1).getName()).isEqualTo(dname2);
+        assertThat(list.get(0).getName()).isEqualTo(DNAME_1);
+        assertThat(list.get(1).getName()).isEqualTo(DNAME_2);
 
         verify(channel).ls("processed/*.xml");
 
@@ -198,12 +198,12 @@ class SftpChannelAdapterTest {
     void shouldReturnFileGivenFailedFileExists() throws Exception {
         List<ChannelSftp.LsEntry> lsEntries = newArrayList(entry);
 
-        when(entry.getFilename()).thenReturn(dname1);
-        when(channel.ls("failed/*.xml")).thenReturn(new Vector(lsEntries)); //NOPMD
+        when(entry.getFilename()).thenReturn(DNAME_1);
+        when(channel.ls("failed/*.xml")).thenReturn(new Vector<>(lsEntries)); //NOPMD
 
         List<Gaps2File> list = sftp.listFailed();
         assertThat(list).hasSize(1);
-        assertThat(list.get(0).getName()).isEqualTo(dname1);
+        assertThat(list.getFirst().getName()).isEqualTo(DNAME_1);
 
         verify(channel).ls("failed/*.xml");
 
@@ -232,8 +232,7 @@ class SftpChannelAdapterTest {
     @Test
     @SuppressWarnings("unchecked") // API is unchecked
     void shouldThrowExceptionIfProcessedFolderIsEmpty() throws Exception {
-        List<ChannelSftp.LsEntry> lsEntries = newArrayList();
-        when(channel.ls("processed/*.xml")).thenReturn(new Vector(lsEntries));
+        when(channel.ls("processed/*.xml")).thenReturn(new Vector<>(newArrayList()));
 
         assertThatThrownBy(() -> sftp.listProcessed()).isInstanceOf(Exception.class);
         verify(channel).ls("processed/*.xml");

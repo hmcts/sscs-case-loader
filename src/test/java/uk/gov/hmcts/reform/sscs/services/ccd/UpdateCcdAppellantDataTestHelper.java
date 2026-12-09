@@ -433,13 +433,13 @@ final class UpdateCcdAppellantDataTestHelper {
     }
 
     static class ExpectedExistingCcdAppellantName {
-        String firstName;
-        String lastName;
-        String email;
-        String mobile;
-        String phone;
-        String nino;
-        Appointee appointee;
+        final String firstName;
+        final String lastName;
+        final String email;
+        final String mobile;
+        final String phone;
+        final String nino;
+        final Appointee appointee;
 
         ExpectedExistingCcdAppellantName(String firstName, String lastName, String email, String nino) {
             this(firstName, lastName, email, nino, null, null, null);
@@ -471,13 +471,13 @@ final class UpdateCcdAppellantDataTestHelper {
     }
 
     static class ExistingCcdAppellantData {
-        String firstName;
-        String lastName;
-        String email;
-        String mobile;
-        String phone;
-        String nino;
-        Appointee appointee;
+        final String firstName;
+        final String lastName;
+        final String email;
+        final String mobile;
+        final String phone;
+        final String nino;
+        final Appointee appointee;
 
         ExistingCcdAppellantData(String firstName, String lastName, String email, String nino) {
             this(firstName, lastName, email, nino, null, null, null);
@@ -508,9 +508,9 @@ final class UpdateCcdAppellantDataTestHelper {
     }
 
     static class GapsAndCcdDataUpdateScenario {
-        GapsAppellantData gapsAppellantData;
-        ExpectedExistingCcdAppellantName expectedExistingCcdAppellantName;
-        ExistingCcdAppellantData existingCcdAppellantData;
+        final GapsAppellantData gapsAppellantData;
+        final ExpectedExistingCcdAppellantName expectedExistingCcdAppellantName;
+        final ExistingCcdAppellantData existingCcdAppellantData;
 
         GapsAndCcdDataUpdateScenario(GapsAppellantData gapsAppellantData,
                                      ExpectedExistingCcdAppellantName expectedExistingCcdAppellantName,

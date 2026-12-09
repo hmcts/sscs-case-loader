@@ -9,11 +9,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import lombok.experimental.UtilityClass;
 
+@UtilityClass
 public final class MapperFingerprint {
-
-    private MapperFingerprint() {
-    }
 
     public static List<String> discoverableModules() {
         return ObjectMapper.findModules().stream()

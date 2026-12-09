@@ -1,6 +1,7 @@
 package uk.gov.hmcts.reform.sscs.models;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static uk.gov.hmcts.reform.sscs.TestObjectMappers.jsonMapper;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.File;
@@ -9,7 +10,6 @@ import java.time.LocalDate;
 import java.util.*;
 import org.apache.commons.io.FileUtils;
 import org.junit.jupiter.api.Test;
-import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
 import uk.gov.hmcts.reform.ccd.client.model.CaseDetails;
 import uk.gov.hmcts.reform.sscs.ccd.domain.Event;
 import uk.gov.hmcts.reform.sscs.ccd.domain.EventDetails;
@@ -25,7 +25,7 @@ class CaseDetailsTest {
 
         //Should
         assertThat(events).hasSize(1);
-        assertThat(events.get(0).getValue().getType()).isEqualTo("AppealReceived");
+        assertThat(events.getFirst().getValue().getType()).isEqualTo("AppealReceived");
     }
 
     private CaseDetails givenCaseDetails() {
@@ -50,11 +50,11 @@ class CaseDetailsTest {
         String caseDetailsJson = FileUtils
             .readFileToString(new File("src/test/resources/CaseDetailsWithOneEventAndNoEvidence.json"),
                 StandardCharsets.UTF_8.name());
-        ObjectMapper mapper = Jackson2ObjectMapperBuilder.json().build();
+        ObjectMapper mapper = jsonMapper();
         CaseDetails caseDetails = mapper.readerFor(CaseDetails.class).readValue(caseDetailsJson);
-        List eventObjects = (ArrayList) caseDetails.getData().get("events");
+        List<?> eventObjects = (ArrayList<?>) caseDetails.getData().get("events");
         for (Object event : eventObjects) {
-            LinkedHashMap value = (LinkedHashMap) ((LinkedHashMap) event).get("value");
+            LinkedHashMap<?, ?> value = (LinkedHashMap<?, ?>) ((LinkedHashMap<?, ?>) event).get("value");
             event = EventDetails.builder()
                 .date((String) value.get("date"))
                 .type((String) value.get("type"))
@@ -69,9 +69,9 @@ class CaseDetailsTest {
         String caseDetailsJson = FileUtils
             .readFileToString(new File("src/test/resources/CaseDetailsWithOneEventAndNoEvidence.json"),
                 StandardCharsets.UTF_8.name());
-        ObjectMapper mapper = Jackson2ObjectMapperBuilder.json().build();
+        ObjectMapper mapper = jsonMapper();
         CaseDetails caseDetails = mapper.readerFor(CaseDetails.class).readValue(caseDetailsJson);
-        LinkedHashMap evidence = (LinkedHashMap) caseDetails.getData().get("evidence");
+        LinkedHashMap<?, ?> evidence = (LinkedHashMap<?, ?>) caseDetails.getData().get("evidence");
         assertThat(evidence).isNotNull();
     }
 

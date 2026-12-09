@@ -2,6 +2,7 @@ package uk.gov.hmcts.reform.sscs.services.mapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
+import static uk.gov.hmcts.reform.sscs.TestObjectMappers.jsonMapper;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.File;
@@ -18,7 +19,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import uk.gov.hmcts.reform.ccd.client.CoreCaseDataApi;
 import uk.gov.hmcts.reform.ccd.client.model.CaseDetails;
@@ -193,7 +193,7 @@ class CaseDataEventBuilderTest extends CaseDataBuilderBaseTest {
         String caseDetailsWithHearings = FileUtils.readFileToString(
             new File(CaseDataEventBuilderTest.CASE_DETAILS_WITH_HEARINGS_JSON),
             StandardCharsets.UTF_8.name());
-        ObjectMapper mapper = Jackson2ObjectMapperBuilder.json().build();
+        ObjectMapper mapper = jsonMapper();
         return mapper.readerFor(CaseDetails.class).readValue(caseDetailsWithHearings);
     }
 

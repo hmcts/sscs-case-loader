@@ -25,29 +25,30 @@ class RefDataFactoryTest {
     private RefDataFactory factory;
     private InputStream is;
 
-    private final String refData = "<?xml version=\"1.0\" standalone=\"yes\"?>\n"
-        + "<Reference_Tables>\n"
-        + "  <Case_Code>\n"
-        + "    <CASE_CODE_ID>1</CASE_CODE_ID>\n"
-        + "    <CCD_KEY>A</CCD_KEY>\n"
-        + "  </Case_Code>\n"
-        + "  <Office>\n"
-        + "      <OFFICE_ID>1959</OFFICE_ID>\n"
-        + "      <OFF_NAME>Liverpool</OFF_NAME>\n"
-        + "  </Office>"
-        + "  <Tribunal_Type>\n"
-        + "    <TRIBUNAL_TYPE_ID>1</TRIBUNAL_TYPE_ID>\n"
-        + "    <TBT_CODE>P</TBT_CODE>\n"
-        + "    <TBT_DESC>Paper</TBT_DESC>\n"
-        + "    <ROW_IS_DELETED>N</ROW_IS_DELETED>\n"
-        + "    <LAST_MODIFIED_DATE>2009-01-01T16:41:12.14+00:00</LAST_MODIFIED_DATE>\n"
-        + "    <LAST_MODIFIED_BY>SYSTEM</LAST_MODIFIED_BY>\n"
-        + "    <TIMESTAMP>AAAAARGBC+w=</TIMESTAMP>\n"
-        + "  </Tribunal_Type>\n"
-        + "</Reference_Tables>\n";
-
     @BeforeEach
     void setUp() {
+        String refData = """
+            <?xml version="1.0" standalone="yes"?>
+            <Reference_Tables>
+              <Case_Code>
+                <CASE_CODE_ID>1</CASE_CODE_ID>
+                <CCD_KEY>A</CCD_KEY>
+              </Case_Code>
+              <Office>
+                  <OFFICE_ID>1959</OFFICE_ID>
+                  <OFF_NAME>Liverpool</OFF_NAME>
+              </Office>
+              <Tribunal_Type>
+                <TRIBUNAL_TYPE_ID>1</TRIBUNAL_TYPE_ID>
+                <TBT_CODE>P</TBT_CODE>
+                <TBT_DESC>Paper</TBT_DESC>
+                <ROW_IS_DELETED>N</ROW_IS_DELETED>
+                <LAST_MODIFIED_DATE>2009-01-01T16:41:12.14+00:00</LAST_MODIFIED_DATE>
+                <LAST_MODIFIED_BY>SYSTEM</LAST_MODIFIED_BY>
+                <TIMESTAMP>AAAAARGBC+w=</TIMESTAMP>
+              </Tribunal_Type>
+            </Reference_Tables>
+            """;
         is = new ByteArrayInputStream(refData.getBytes());
         factory = new RefDataFactory(referenceDataService);
     }

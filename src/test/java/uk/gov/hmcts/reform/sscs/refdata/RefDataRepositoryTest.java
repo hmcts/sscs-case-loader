@@ -23,6 +23,6 @@ class RefDataRepositoryTest {
         repo.add(CASE_CODE, "A", CCD_KEY, "1");
 
         assertThat(repo.find(CASE_CODE, "A", CASE_CODE_ID)).isEqualTo("A");
-        assertThat(repo.find(CASE_CODE, "A", CCD_KEY)).isEqualTo("1");;
+        assertThat(repo.find(CASE_CODE, "A", CCD_KEY)).isEqualTo("1");
     }
 }

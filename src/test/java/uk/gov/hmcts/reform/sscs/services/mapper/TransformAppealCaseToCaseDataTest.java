@@ -3,6 +3,7 @@ package uk.gov.hmcts.reform.sscs.services.mapper;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.lenient;
+import static uk.gov.hmcts.reform.sscs.TestObjectMappers.jsonMapper;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
@@ -13,7 +14,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
 import uk.gov.hmcts.reform.sscs.ccd.domain.Contact;
 import uk.gov.hmcts.reform.sscs.ccd.domain.RegionalProcessingCenter;
 import uk.gov.hmcts.reform.sscs.ccd.domain.SscsCaseData;
@@ -278,10 +278,7 @@ public class TransformAppealCaseToCaseDataTest {
     }
 
     public static AppealCase getAppealCase(String filename) throws Exception {
-        ObjectMapper mapper = Jackson2ObjectMapperBuilder
-            .json()
-            .indentOutput(true)
-            .build();
+        ObjectMapper mapper = jsonMapper();
 
         String appealCaseJson = IOUtils.toString(Objects.requireNonNull(TransformAppealCaseToCaseDataTest.class
             .getClassLoader().getResourceAsStream(filename)), StandardCharsets.UTF_8
