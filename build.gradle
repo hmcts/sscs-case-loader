@@ -28,7 +28,8 @@ tasks.withType(JavaCompile).configureEach {
 
 tasks.withType(Test).configureEach {
   useJUnitPlatform()
-
+  // Golden-file baselines (src/test/resources/golden): GOLDEN_UPDATE=true rewrites them.
+  inputs.property('goldenUpdate', providers.environmentVariable('GOLDEN_UPDATE').orElse('false'))
   testLogging {
     exceptionFormat = 'full'
   }
