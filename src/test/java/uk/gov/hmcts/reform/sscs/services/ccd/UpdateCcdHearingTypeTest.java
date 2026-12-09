@@ -1,6 +1,6 @@
 package uk.gov.hmcts.reform.sscs.services.ccd;
 
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
 import static uk.gov.hmcts.reform.sscs.ccd.domain.HearingType.*;
 
 import java.util.stream.Stream;

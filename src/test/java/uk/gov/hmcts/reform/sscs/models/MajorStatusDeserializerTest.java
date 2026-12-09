@@ -1,15 +1,15 @@
 package uk.gov.hmcts.reform.sscs.models;
 
-import static org.junit.Assert.assertNotNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
 import uk.gov.hmcts.reform.sscs.models.deserialize.gaps2.MajorStatus;
 
-public class MajorStatusDeserializerTest {
+class MajorStatusDeserializerTest {
     @Test
-    public void givenMajorStatusWithTimeZoneDatesAsStrings_shouldSerializeDatesAsZoneDateTimes() throws Exception {
+    void givenMajorStatusWithTimeZoneDatesAsStrings_shouldSerializeDatesAsZoneDateTimes() throws Exception {
         //Given
         String majorStatusAsString = " {\n"
             + "\"BF_Date\":\"2017-05-23T00:00:00+01:00\",\n"
@@ -22,6 +22,6 @@ public class MajorStatusDeserializerTest {
         ObjectMapper mapper = Jackson2ObjectMapperBuilder.json().build();
         MajorStatus majorStatus = mapper.readerFor(MajorStatus.class).readValue(majorStatusAsString);
         //Then
-        assertNotNull(majorStatus.getDateSet());
+        assertThat(majorStatus.getDateSet()).isNotNull();
     }
 }

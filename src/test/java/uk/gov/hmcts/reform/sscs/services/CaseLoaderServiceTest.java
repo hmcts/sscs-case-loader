@@ -2,6 +2,8 @@ package uk.gov.hmcts.reform.sscs.services;
 
 import static com.google.common.collect.Lists.newArrayList;
 import static java.util.Collections.singletonList;
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.*;
 
 import feign.FeignException;
@@ -11,12 +13,11 @@ import java.io.InputStream;
 import java.util.HashMap;
 import javax.xml.stream.XMLStreamException;
 import org.assertj.core.util.Lists;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.jupiter.api.Assertions;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 import uk.gov.hmcts.reform.sscs.ccd.domain.Appeal;
 import uk.gov.hmcts.reform.sscs.ccd.domain.BenefitType;
 import uk.gov.hmcts.reform.sscs.ccd.domain.SscsCaseData;
@@ -32,8 +33,8 @@ import uk.gov.hmcts.reform.sscs.services.gaps2.files.Gaps2File;
 import uk.gov.hmcts.reform.sscs.services.sftp.SftpSshService;
 import uk.gov.hmcts.reform.sscs.services.xml.XmlValidator;
 
-@RunWith(MockitoJUnitRunner.class)
-public class CaseLoaderServiceTest {
+@ExtendWith(MockitoExtension.class)
+class CaseLoaderServiceTest {
 
     @Mock
     private SftpSshService sftpSshService;
@@ -59,10 +60,10 @@ public class CaseLoaderServiceTest {
     private CaseLoaderService caseLoaderService;
     private IdamTokens idamTokens;
 
-    @Before
-    public void setUp() {
+    @BeforeEach
+    void setUp() {
         when(sftpSshService.getFiles()).thenReturn(newArrayList(file, file));
-        when(sftpSshService.readExtractFile(file)).thenReturn(inputStream);
+        lenient().when(sftpSshService.readExtractFile(file)).thenReturn(inputStream);
         when(file.isDelta()).thenReturn(false).thenReturn(true);
 
         caseLoaderService = new CaseLoaderService(sftpSshService,
@@ -87,11 +88,11 @@ public class CaseLoaderServiceTest {
             .serviceAuthorization("serviceAuthorization")
             .userId("16")
             .build();
-        when(idamService.getIdamTokens()).thenReturn(idamTokens);
+        lenient().when(idamService.getIdamTokens()).thenReturn(idamTokens);
     }
 
     @Test
-    public void shouldLoadCasesGivenIncomingXmlFiles() {
+    void shouldLoadCasesGivenIncomingXmlFiles() {
         when(transformService.transform(inputStream)).thenReturn(newArrayList(caseData));
 
         caseLoaderService.process();
@@ -101,7 +102,7 @@ public class CaseLoaderServiceTest {
     }
 
     @Test
-    public void shouldUpdateCaseUsingCaseRefGivenIncomingXmlFiles() {
+    void shouldUpdateCaseUsingCaseRefGivenIncomingXmlFiles() {
         final SscsCaseDetails sscsCaseDetails = SscsCaseDetails.builder().build();
 
         when(transformService.transform(inputStream)).thenReturn(newArrayList(caseData));
@@ -117,7 +118,7 @@ public class CaseLoaderServiceTest {
     }
 
     @Test
-    public void shouldUpdateValidCasesWhenMixedWithInvalidCasesWithNumberFormatException() {
+    void shouldUpdateValidCasesWhenMixedWithInvalidCasesWithNumberFormatException() {
 
         final SscsCaseDetails sscsCaseDetails = SscsCaseDetails.builder().build();
 
@@ -137,7 +138,7 @@ public class CaseLoaderServiceTest {
     }
 
     @Test
-    public void shouldUpdateValidCasesWhenMixedWithInvalidCasesWithIllegalArgumentException() {
+    void shouldUpdateValidCasesWhenMixedWithInvalidCasesWithIllegalArgumentException() {
 
         final SscsCaseDetails sscsCaseDetails = SscsCaseDetails.builder().build();
 
@@ -157,7 +158,7 @@ public class CaseLoaderServiceTest {
     }
 
     @Test
-    public void shouldUpdateCaseUsingCaseCcdIdGivenIncomingXmlFiles() {
+    void shouldUpdateCaseUsingCaseCcdIdGivenIncomingXmlFiles() {
 
         final SscsCaseDetails sscsCaseDetails = SscsCaseDetails.builder().build();
         caseData.setCaseReference(null);
@@ -178,7 +179,7 @@ public class CaseLoaderServiceTest {
     }
 
     @Test
-    public void shouldProcessReferenceDataGivenFile() throws XMLStreamException {
+    void shouldProcessReferenceDataGivenFile() throws XMLStreamException {
         caseLoaderService.process();
 
         verify(xmlValidator, times(2)).validateXml(file);
@@ -186,25 +187,25 @@ public class CaseLoaderServiceTest {
         verify(sftpSshService, times(2)).move(file, true);
     }
 
-    @Test(expected = TransformException.class)
-    public void shouldThrowExceptionGivenReferenceExtractFails() throws XMLStreamException {
+    @Test
+    void shouldThrowExceptionGivenReferenceExtractFails() throws XMLStreamException {
         when(file.isDelta()).thenReturn(false);
 
         doThrow(new XMLStreamException()).when(refDataFactory).extract(inputStream);
 
-        caseLoaderService.process();
+        assertThatThrownBy(() -> caseLoaderService.process()).isInstanceOf(TransformException.class);
 
         verify(xmlValidator).validateXml(file);
     }
 
-    @Test(expected = TransformException.class)
-    public void shouldThrowExceptionGivenNoReferenceFileLoaded() {
+    @Test
+    void shouldThrowExceptionGivenNoReferenceFileLoaded() {
         when(file.isDelta()).thenReturn(true);
-        caseLoaderService.process();
+        assertThatThrownBy(() -> caseLoaderService.process()).isInstanceOf(TransformException.class);
     }
 
-    @Test(expected = ProcessDeltaException.class)
-    public void shouldThrowExceptionWhileUpdatingCase() {
+    @Test
+    void shouldThrowExceptionWhileUpdatingCase() {
         final SscsCaseDetails sscsCaseDetails = SscsCaseDetails.builder().build();
         caseData.setCaseReference(null);
         caseData.setCcdCaseId("1234567890");
@@ -216,12 +217,11 @@ public class CaseLoaderServiceTest {
 
         doThrow(RuntimeException.class).when(ccdCasesSender).sendUpdateCcdCases(any(), any(), any());
 
-        caseLoaderService.process();
-
+        assertThatThrownBy(() -> caseLoaderService.process()).isInstanceOf(ProcessDeltaException.class);
     }
 
     @Test
-    public void shouldSkipTheCaseWhileSearchingCaseIfResultedMultipleCases() {
+    void shouldSkipTheCaseWhileSearchingCaseIfResultedMultipleCases() {
         final SscsCaseDetails sscsCaseDetails1 = SscsCaseDetails.builder().build();
         final SscsCaseDetails sscsCaseDetails2 = SscsCaseDetails.builder().build();
 
@@ -238,7 +238,7 @@ public class CaseLoaderServiceTest {
     }
 
     @Test
-    public void shouldSkipTheCaseWhileSearchingCaseIfCaseIdIsInvalidAndFeatureEnabledForErrorHandling() {
+    void shouldSkipTheCaseWhileSearchingCaseIfCaseIdIsInvalidAndFeatureEnabledForErrorHandling() {
         caseData.setCaseReference("SC001//00365123");
         caseData.setCcdCaseId("1234");
 
@@ -250,6 +250,6 @@ public class CaseLoaderServiceTest {
         doThrow(new FeignException.BadRequest("Case reference is not valid", request, null, null))
             .when(searchCcdCaseService).findListOfCasesByCaseRefOrCaseId(caseData, idamTokens);
 
-        Assertions.assertDoesNotThrow(() -> caseLoaderService.process());
+        assertThatCode(() -> caseLoaderService.process()).doesNotThrowAnyException();
     }
 }

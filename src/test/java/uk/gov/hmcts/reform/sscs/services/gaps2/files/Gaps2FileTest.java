@@ -1,21 +1,17 @@
 package uk.gov.hmcts.reform.sscs.services.gaps2.files;
 
 import static com.google.common.collect.Lists.newArrayList;
-import static org.hamcrest.CoreMatchers.is;
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.Collections;
 import java.util.List;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-public class Gaps2FileTest {
+class Gaps2FileTest {
 
     private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd-HH-mm-ss");
 
@@ -24,8 +20,8 @@ public class Gaps2FileTest {
     private Gaps2File deltaFile;
     private Gaps2File refFile;
 
-    @Before
-    public void setUp() {
+    @BeforeEach
+    void setUp() {
         deltaFile = getDeltaFile(now);
         refFile = getReferenceFile(now);
     }
@@ -44,7 +40,7 @@ public class Gaps2FileTest {
     }
 
     @Test
-    public void shouldOrderFilesByDateGivenRefAndDeltaFiles() {
+    void shouldOrderFilesByDateGivenRefAndDeltaFiles() {
         Gaps2File ref1 = getReferenceFile(now.minusDays(1));
         Gaps2File ref2 = getReferenceFile(now);
         Gaps2File ref3 = getReferenceFile(now.plusDays(1));
@@ -55,28 +51,28 @@ public class Gaps2FileTest {
         List<Gaps2File> files = newArrayList(delta3, delta2, delta1, ref3, ref2, ref1);
         Collections.sort(files);
 
-        assertThat(files.get(0), is(ref1));
-        assertThat(files.get(1), is(delta1));
-        assertThat(files.get(2), is(ref2));
-        assertThat(files.get(3), is(delta2));
-        assertThat(files.get(4), is(ref3));
-        assertThat(files.get(5), is(delta3));
+        assertThat(files.get(0)).isEqualTo(ref1);
+        assertThat(files.get(1)).isEqualTo(delta1);
+        assertThat(files.get(2)).isEqualTo(ref2);
+        assertThat(files.get(3)).isEqualTo(delta2);
+        assertThat(files.get(4)).isEqualTo(ref3);
+        assertThat(files.get(5)).isEqualTo(delta3);
 
-        assertTrue(delta1.equals(delta1));
-        assertNotNull(delta1);
+        assertThat(delta1).isEqualTo(delta1);
+        assertThat(delta1).isNotNull();
 
-        assertThat(delta2.hashCode(), is(delta2.getName().hashCode()));
+        assertThat(delta2.hashCode()).isEqualTo(delta2.getName().hashCode());
     }
 
     @Test
-    public void shouldReturnBooleanGivenExtractFileOfDifferentTypes() {
+    void shouldReturnBooleanGivenExtractFileOfDifferentTypes() {
 
-        assertTrue(deltaFile.isDelta());
-        assertFalse(refFile.isDelta());
+        assertThat(deltaFile.isDelta()).isTrue();
+        assertThat(refFile.isDelta()).isFalse();
     }
 
     @Test
-    public void shouldReturnDateGivenExtractFileName() {
-        assertThat(deltaFile.getDate(), is(now));
+    void shouldReturnDateGivenExtractFileName() {
+        assertThat(deltaFile.getDate()).isEqualTo(now);
     }
 }

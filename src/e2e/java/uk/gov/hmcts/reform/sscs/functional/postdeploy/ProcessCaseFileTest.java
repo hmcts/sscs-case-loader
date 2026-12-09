@@ -1,6 +1,6 @@
 package uk.gov.hmcts.reform.sscs.functional.postdeploy;
 
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
 import lombok.extern.slf4j.Slf4j;

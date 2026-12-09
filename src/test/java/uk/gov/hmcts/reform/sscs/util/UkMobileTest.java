@@ -1,41 +1,42 @@
 package uk.gov.hmcts.reform.sscs.util;
 
-import org.junit.Assert;
-import org.junit.Test;
+import static org.assertj.core.api.Assertions.assertThat;
 
-public class UkMobileTest {
+import org.junit.jupiter.api.Test;
+
+class UkMobileTest {
 
     @Test
-    public void shouldAcceptValidUkMobileNumber() {
+    void shouldAcceptValidUkMobileNumber() {
 
-        Assert.assertTrue(UkMobile.validate("07123456789"));
-        Assert.assertTrue(UkMobile.validate("07123 456789"));
-        Assert.assertTrue(UkMobile.validate("07123 456 789"));
-        Assert.assertTrue(UkMobile.validate("+447123456789"));
-        Assert.assertTrue(UkMobile.validate("+44 7123 456 789"));
-        Assert.assertTrue(UkMobile.validate(""));
+        assertThat(UkMobile.validate("07123456789")).isTrue();
+        assertThat(UkMobile.validate("07123 456789")).isTrue();
+        assertThat(UkMobile.validate("07123 456 789")).isTrue();
+        assertThat(UkMobile.validate("+447123456789")).isTrue();
+        assertThat(UkMobile.validate("+44 7123 456 789")).isTrue();
+        assertThat(UkMobile.validate("")).isTrue();
     }
 
     @Test
-    public void shouldNotAcceptIncompleteNumbers() {
+    void shouldNotAcceptIncompleteNumbers() {
 
-        Assert.assertFalse(UkMobile.validate("7123456789"));
-        Assert.assertFalse(UkMobile.validate("447123456789"));
-        Assert.assertFalse(UkMobile.validate("4407123456789"));
+        assertThat(UkMobile.validate("7123456789")).isFalse();
+        assertThat(UkMobile.validate("447123456789")).isFalse();
+        assertThat(UkMobile.validate("4407123456789")).isFalse();
     }
 
     @Test
-    public void shouldNotAcceptNonSpaces() {
+    void shouldNotAcceptNonSpaces() {
 
-        Assert.assertFalse(UkMobile.validate("07-123-456789"));
-        Assert.assertFalse(UkMobile.validate("07.123.456789"));
-        Assert.assertFalse(UkMobile.validate("(0)7 123 456789"));
+        assertThat(UkMobile.validate("07-123-456789")).isFalse();
+        assertThat(UkMobile.validate("07.123.456789")).isFalse();
+        assertThat(UkMobile.validate("(0)7 123 456789")).isFalse();
     }
 
     @Test
-    public void shouldAcceptLandLineNumbers() {
+    void shouldAcceptLandLineNumbers() {
 
-        Assert.assertTrue(UkMobile.validate("01234567890"));
-        Assert.assertTrue(UkMobile.validate("08001234567"));
+        assertThat(UkMobile.validate("01234567890")).isTrue();
+        assertThat(UkMobile.validate("08001234567")).isTrue();
     }
 }

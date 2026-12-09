@@ -7,13 +7,13 @@ logging.level:
   uk.gov.hmcts.reform.sscs.idam.IdamApiClient: DEBUG
   uk.gov.hmcts.reform.ccd.client.CoreCaseDataApi: DEBUG
 
-feign:
+spring.cloud.openfeign:
   client:
     config:
       idam-api:
-        loggerLevel: full
+        logger-level: full
       core-case-data-api:
-        loggerLevel: full
+        logger-level: full
 
 
 sscs.case.loader.shutdown.delay.time: 1

@@ -1,7 +1,7 @@
 package uk.gov.hmcts.reform.sscs.job;
 
 import static java.sql.Timestamp.valueOf;
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.DayOfWeek;
 import java.time.Instant;
