@@ -28,7 +28,7 @@ tasks.withType(JavaCompile).configureEach {
 
 tasks.withType(Test).configureEach {
   useJUnitPlatform()
-  // Snapshot-file baselines (src/test/resources/snapshot): SNAPSHOT_UPDATE=true rewrites them.
+  // Snapshot-file baselines (src/test/resources/payload-snapshots): SNAPSHOT_UPDATE=true rewrites them.
   inputs.property('snapshotUpdate', providers.environmentVariable('SNAPSHOT_UPDATE').orElse('false'))
   testLogging {
     exceptionFormat = 'full'
@@ -170,13 +170,7 @@ dependencyCheck {
 
 repositories {
   mavenLocal()
-
   mavenCentral()
-
-  maven {
-    url 'https://repo.spring.io/libs-milestone'
-  }
-
   maven {
     url 'https://pkgs.dev.azure.com/hmcts/Artifacts/_packaging/hmcts-lib/maven/v1'
   }
