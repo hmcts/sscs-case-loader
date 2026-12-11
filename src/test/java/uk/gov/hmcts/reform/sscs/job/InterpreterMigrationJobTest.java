@@ -1,9 +1,8 @@
 package uk.gov.hmcts.reform.sscs.job;
 
 import static java.time.LocalDateTime.now;
-import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atMostOnce;
@@ -79,7 +78,7 @@ class InterpreterMigrationJobTest {
         ReflectionTestUtils.setField(underTest, "migrationEndHour", migrationEndHour);
         ReflectionTestUtils.setField(underTest, "interpreterDataMigrationEnabled", migrationEnabled);
 
-        assertEquals(underTest.readyToRun(), assertion);
+        assertThat(underTest.readyToRun()).isEqualTo(assertion);
     }
 
     @Test
@@ -90,10 +89,10 @@ class InterpreterMigrationJobTest {
 
         verify(mockedAppender, times(4)).doAppend(logEventCaptor.capture());
         var capturedLogs = logEventCaptor.getAllValues();
-        assertEquals("{} scheduler started : {}", capturedLogs.get(0).getMessage());
-        assertEquals("Processing migration job", capturedLogs.get(1).getFormattedMessage());
-        assertEquals("{} scheduler ended : {}", capturedLogs.get(2).getMessage());
-        assertEquals("Case loader Shutting down...", capturedLogs.get(3).getFormattedMessage());
+        assertThat(capturedLogs.get(0).getMessage()).isEqualTo("{} scheduler started : {}");
+        assertThat(capturedLogs.get(1).getFormattedMessage()).isEqualTo("Processing migration job");
+        assertThat(capturedLogs.get(2).getMessage()).isEqualTo("{} scheduler ended : {}");
+        assertThat(capturedLogs.get(3).getFormattedMessage()).isEqualTo("Case loader Shutting down...");
     }
 
     @ParameterizedTest
@@ -106,9 +105,7 @@ class InterpreterMigrationJobTest {
         verify(migrationService).process(eq(languageColumn),eq(underTest),eq(COMPRESSSED_ENCODED_DATA_STRING));
         verify(mockedAppender, atMostOnce()).doAppend(logEventCaptor.capture());
         String job = isRollback ? "rollback" : "migration";
-        assertEquals(
-            "Processing " + job + " job", logEventCaptor.getValue().getFormattedMessage()
-        );
+        assertThat(logEventCaptor.getValue().getFormattedMessage()).isEqualTo("Processing " + job + " job");
     }
 
     @Test
@@ -116,9 +113,9 @@ class InterpreterMigrationJobTest {
         doThrow(new IOException("Simulating decode failure"))
             .when(migrationService).process(anyString(), eq(underTest), eq(null));
 
-        Exception exception = assertThrows(RuntimeException.class, () -> underTest.process());
-
-        assertTrue(exception.getMessage().contains("Simulating decode failure"));
+        assertThatThrownBy(() -> underTest.process())
+            .isInstanceOf(RuntimeException.class)
+            .hasMessageContaining("Simulating decode failure");
     }
 
     @ParameterizedTest
@@ -133,7 +130,7 @@ class InterpreterMigrationJobTest {
                     .build())
             .state(state).build();
         boolean shouldSkip = underTest.shouldBeSkipped(caseDetails, "Arabic");
-        assertTrue(shouldSkip);
+        assertThat(shouldSkip).isTrue();
     }
 
     @ParameterizedTest
@@ -148,7 +145,7 @@ class InterpreterMigrationJobTest {
                     .build())
             .state("validAppeal").build();
         boolean shouldSkip = underTest.shouldBeSkipped(caseDetails, language);
-        assertTrue(shouldSkip);
+        assertThat(shouldSkip).isTrue();
     }
 
     @ParameterizedTest
@@ -164,7 +161,7 @@ class InterpreterMigrationJobTest {
                     .build())
             .state("validAppeal").build();
         boolean shouldSkip = underTest.shouldBeSkipped(caseDetails, "Test");
-        assertTrue(shouldSkip);
+        assertThat(shouldSkip).isTrue();
     }
 
     @ParameterizedTest
@@ -180,7 +177,7 @@ class InterpreterMigrationJobTest {
                     .build())
             .state("validAppeal").build();
         boolean shouldSkip = underTest.shouldBeSkipped(caseDetails, language);
-        assertTrue(!shouldSkip);
+        assertThat(shouldSkip).isFalse();
     }
 
     private static List<Arguments> getInvalidStates() {

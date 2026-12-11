@@ -1,18 +1,18 @@
 package uk.gov.hmcts.reform.sscs.services.xml;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-public class XmlSchemasTest {
+class XmlSchemasTest {
 
     @Test
-    public void canLoadDeltaSchema() {
+    void canLoadDeltaSchema() {
         XmlSchemas.class
             .getClassLoader()
             .getResourceAsStream(XmlSchemas.DELTA.getPath().replaceFirst("/", "")).toString();
     }
 
     @Test
-    public void canLoadReferenceSchema() {
+    void canLoadReferenceSchema() {
         XmlSchemas.class
             .getClassLoader()
             .getResourceAsStream(XmlSchemas.REF.getPath().replaceFirst("/", "")).toString();

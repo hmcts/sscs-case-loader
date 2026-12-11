@@ -1,18 +1,15 @@
 package uk.gov.hmcts.reform.sscs.services.ccd;
 
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verify;
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.junit4.SpringRunner;
 import uk.gov.hmcts.reform.ccd.client.CoreCaseDataApi;
 import uk.gov.hmcts.reform.sscs.ccd.domain.SscsCaseDetails;
 import uk.gov.hmcts.reform.sscs.ccd.service.CcdService;
@@ -21,9 +18,8 @@ import uk.gov.hmcts.reform.sscs.idam.IdamService;
 import uk.gov.hmcts.reform.sscs.idam.IdamTokens;
 import uk.gov.hmcts.reform.sscs.services.sftp.SftpChannelAdapter;
 
-@RunWith(SpringRunner.class)
 @SpringBootTest
-public class SearchCcdServiceByCaseIdTest {
+class SearchCcdServiceByCaseIdTest {
 
     private static final String CASE_ID = "1111222233334444";
     public static final String IDAM_OAUTH_2_TOKEN = "idamOauth2Token";
@@ -39,11 +35,15 @@ public class SearchCcdServiceByCaseIdTest {
     @MockitoBean
     private CoreCaseDataApi coreCaseDataApi;
 
-    @Autowired
     private CcdService ccdService;
 
+    @Autowired
+    SearchCcdServiceByCaseIdTest(CcdService ccdService) {
+        this.ccdService = ccdService;
+    }
+
     @Test
-    public void givenCaseRef_shouldFindTheCaseInCcd() {
+    void givenCaseRef_shouldFindTheCaseInCcd() {
         given(coreCaseDataApi.readForCaseWorker(
             eq(IDAM_OAUTH_2_TOKEN),
             eq(SERVICE_AUTHORIZATION),
@@ -71,11 +71,11 @@ public class SearchCcdServiceByCaseIdTest {
             eq(CASE_ID)
         );
 
-        assertNotNull(cases);
+        assertThat(cases).isNotNull();
     }
 
     @Test
-    public void givenCaseRef_shouldReturnEmptyListWhenCaseNotInCcd() {
+    void givenCaseRef_shouldReturnEmptyListWhenCaseNotInCcd() {
 
         given(coreCaseDataApi.readForCaseWorker(
             eq(IDAM_OAUTH_2_TOKEN),
@@ -104,7 +104,7 @@ public class SearchCcdServiceByCaseIdTest {
             eq(CASE_ID)
         );
 
-        assertNull("expected no cases", cases);
+        assertThat(cases).as("expected no cases").isNull();
     }
 
 }

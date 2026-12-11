@@ -1,12 +1,11 @@
 package uk.gov.hmcts.reform.sscs.services.ccd;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import uk.gov.hmcts.reform.sscs.ccd.domain.*;
 
-public class UpdateSubscriptionTest {
+class UpdateSubscriptionTest {
 
     private final Name name = Name.builder().lastName("Potter").build();
 
@@ -56,7 +55,7 @@ public class UpdateSubscriptionTest {
         ).build();
 
     @Test
-    public void givenAChangeInAppointee_shouldNotUnsubscribeAppointeeOrRep() {
+    void givenAChangeInAppointee_shouldNotUnsubscribeAppointeeOrRep() {
         final Subscription expectedRepSubscription = Subscription.builder().email("harry.potter@mail.com")
                 .lastLoggedIntoMya("2020-01-24T00:00:00+01:00").subscribeSms("Yes").mobile("0777")
                 .subscribeEmail("Yes").build();
@@ -79,14 +78,15 @@ public class UpdateSubscriptionTest {
             };
         UpdateSubscription.updateSubscription(gapsCaseData, existingAppointeeCase, appointeeSubscriptionUpdate);
 
-        assertEquals(expectedRepSubscription, existingAppointeeCase.getSubscriptions().getRepresentativeSubscription());
-        assertEquals(expectedAppointeeSubscription,
-            existingAppointeeCase.getSubscriptions().getAppointeeSubscription());
-        assertNull(existingAppointeeCase.getSubscriptions().getAppellantSubscription());
+        assertThat(existingAppointeeCase.getSubscriptions().getRepresentativeSubscription())
+            .isEqualTo(expectedRepSubscription);
+        assertThat(existingAppointeeCase.getSubscriptions().getAppointeeSubscription())
+            .isEqualTo(expectedAppointeeSubscription);
+        assertThat(existingAppointeeCase.getSubscriptions().getAppellantSubscription()).isNull();
     }
 
     @Test
-    public void givenAChangeInAppellantEmailIsNull_shouldNotUnsubscribeAppellantOrRep() {
+    void givenAChangeInAppellantEmailIsNull_shouldNotUnsubscribeAppellantOrRep() {
         gapsCaseData = SscsCaseData.builder()
             .appeal(Appeal.builder()
                 .rep(Representative.builder().name(name).build())
@@ -123,9 +123,10 @@ public class UpdateSubscriptionTest {
             };
         UpdateSubscription.updateSubscription(gapsCaseData, existingAppellantCase, appellantSubscriptionUpdate);
 
-        assertEquals(expectedRepSubscription, existingAppellantCase.getSubscriptions().getRepresentativeSubscription());
-        assertEquals(expectedAppellantSubscription,
-            existingAppellantCase.getSubscriptions().getAppellantSubscription());
-        assertNull(existingAppellantCase.getSubscriptions().getAppointeeSubscription());
+        assertThat(existingAppellantCase.getSubscriptions().getRepresentativeSubscription())
+            .isEqualTo(expectedRepSubscription);
+        assertThat(existingAppellantCase.getSubscriptions().getAppellantSubscription())
+            .isEqualTo(expectedAppellantSubscription);
+        assertThat(existingAppellantCase.getSubscriptions().getAppointeeSubscription()).isNull();
     }
 }

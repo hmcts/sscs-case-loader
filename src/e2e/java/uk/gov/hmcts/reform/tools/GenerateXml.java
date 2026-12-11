@@ -11,28 +11,28 @@ import java.nio.file.Path;
 import java.util.Comparator;
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.transform.TransformerException;
-import org.junit.AfterClass;
-import org.junit.BeforeClass;
-import org.junit.FixMethodOrder;
-import org.junit.runners.MethodSorters;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.MethodOrderer;
+import org.junit.jupiter.api.TestMethodOrder;
 import uk.gov.hmcts.reform.tools.enums.AppealTemplate;
 import uk.gov.hmcts.reform.tools.factory.AppealFactory;
 import uk.gov.hmcts.reform.tools.utils.XmlWriter;
 
 
 @SuppressWarnings({"PMD", "checkstyle:hideutilityclassconstructor"})
-@FixMethodOrder(MethodSorters.NAME_ASCENDING)
+@TestMethodOrder(MethodOrderer.MethodName.class)
 public class GenerateXml {
 
     private static final String OUTPUT_DIR = "src/test/resources/updates";
     private static final String INCOMING_DIR = "docker/sftp/data/incoming";
 
-    @BeforeClass
+    @BeforeAll
     public static void cleanUpOldFiles() throws IOException, ParserConfigurationException {
         cleanUpDirectory(OUTPUT_DIR);
     }
 
-    @AfterClass
+    @AfterAll
     public static void copyGeneratedFiles() throws IOException {
 
         copy(OUTPUT_DIR, INCOMING_DIR);

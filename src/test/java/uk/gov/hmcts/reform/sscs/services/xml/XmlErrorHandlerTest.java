@@ -1,28 +1,31 @@
 package uk.gov.hmcts.reform.sscs.services.xml;
 
-import static org.junit.Assert.assertTrue;
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.xml.sax.SAXException;
 import org.xml.sax.SAXParseException;
 
-public class XmlErrorHandlerTest {
+class XmlErrorHandlerTest {
 
     private final XmlErrorHandler xmlErrorHandler = new XmlErrorHandler();
 
     @Test
-    public void givenWarning_shouldNotThrowAException() {
-        xmlErrorHandler.warning(new SAXParseException(null, null));
-        assertTrue(true);
-    }
-
-    @Test(expected = SAXException.class)
-    public void givenFatalError_shouldTNothrowException() throws SAXException {
-        xmlErrorHandler.fatalError(new SAXParseException("message", null));
+    void givenWarning_shouldNotThrowAException() {
+        assertThatCode(() -> xmlErrorHandler.warning(new SAXParseException(null, null)))
+            .doesNotThrowAnyException();
     }
 
     @Test
-    public void givenFatalError_shouldThrowException() throws SAXException {
-        xmlErrorHandler.fatalError(new SAXParseException("xml:space", null));
+    void givenFatalError_shouldThrowException() {
+        assertThatThrownBy(() -> xmlErrorHandler.fatalError(new SAXParseException("message", null)))
+            .isInstanceOf(SAXException.class);
+    }
+
+    @Test
+    void givenFatalErrorAboutXmlSpace_shouldNotThrowException() {
+        assertThatCode(() -> xmlErrorHandler.fatalError(new SAXParseException("xml:space", null)))
+            .doesNotThrowAnyException();
     }
 }

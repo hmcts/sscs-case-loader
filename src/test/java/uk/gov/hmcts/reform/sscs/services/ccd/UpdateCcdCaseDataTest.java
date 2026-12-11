@@ -1,23 +1,26 @@
 package uk.gov.hmcts.reform.sscs.services.ccd;
 
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.is;
-import static org.junit.Assert.*;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 
-import junitparams.JUnitParamsRunner;
-import junitparams.Parameters;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 import uk.gov.hmcts.reform.sscs.ccd.domain.*;
 import uk.gov.hmcts.reform.sscs.models.UpdateType;
 
-@RunWith(JUnitParamsRunner.class)
-public class UpdateCcdCaseDataTest {
+@ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
+class UpdateCcdCaseDataTest {
 
     private UpdateCcdCaseData updateCcdCaseData;
     @Mock
@@ -35,31 +38,30 @@ public class UpdateCcdCaseDataTest {
     @Mock
     private UpdateEvents updateEvents;
 
-    private static SscsCaseData SSCS_CASE_DATA_WITH_NULL_APPEAL = SscsCaseData.builder()
+    private static final SscsCaseData SSCS_CASE_DATA_WITH_NULL_APPEAL = SscsCaseData.builder()
         .appeal(null)
         .build();
-    private static SscsCaseData SSCS_CASE_DATA_WITH_APPEAL = SscsCaseData.builder()
+    private static final SscsCaseData SSCS_CASE_DATA_WITH_APPEAL = SscsCaseData.builder()
         .appeal(Appeal.builder().build())
         .build();
-    private static SscsCaseData SSCS_CASE_DATA_WITH_NULL_APPEAL_AND_NULL_RPC =
+    private static final SscsCaseData SSCS_CASE_DATA_WITH_NULL_APPEAL_AND_NULL_RPC =
         SSCS_CASE_DATA_WITH_NULL_APPEAL.toBuilder()
             .regionalProcessingCenter(null)
             .build();
-    private static SscsCaseData SSCS_CASE_DATA_WITH_APPEAL_AND_RPC =
+    private static final SscsCaseData SSCS_CASE_DATA_WITH_APPEAL_AND_RPC =
         SSCS_CASE_DATA_WITH_APPEAL.toBuilder()
             .regionalProcessingCenter(RegionalProcessingCenter.builder().build())
             .build();
 
 
-    @Before
-    public void setUp() {
-        MockitoAnnotations.openMocks(this);
+    @BeforeEach
+    void setUp() {
         updateCcdCaseData = new UpdateCcdCaseData(updateCcdAppellantData, updateCcdHearingOptions,
             updateCcdHearingType, updateDwpTimeExtension, updateEvents, updateCcdRpc, updateCcdProcessingVenue);
     }
 
     @Test
-    public void givenAChangeInRep_shouldUpdateTypeAccordingly() {
+    void givenAChangeInRep_shouldUpdateTypeAccordingly() {
         Name gapsName = Name.builder().lastName("Potter").build();
         Appeal gapsAppeal = Appeal.builder().rep(Representative.builder().name(gapsName).build()).build();
         Name existingName = Name.builder().lastName("Superman").build();
@@ -72,11 +74,11 @@ public class UpdateCcdCaseDataTest {
         UpdateType updateType = updateCcdCaseData.updateCcdRecordForChangesAndReturnUpdateType(
             gapsCaseData, existingCase);
 
-        assertThat(updateType, is(UpdateType.DATA_UPDATE));
+        assertThat(updateType).isEqualTo(UpdateType.DATA_UPDATE);
     }
 
     @Test
-    public void givenAChangeInRep_shouldNotUnsubscribeRepOrAppellant() {
+    void givenAChangeInRep_shouldNotUnsubscribeRepOrAppellant() {
         SscsCaseData gapsCaseData = SscsCaseData.builder()
             .appeal(Appeal.builder().rep(Representative.builder()
                 .name(Name.builder().lastName("Potter").build()).build()).build())
@@ -112,19 +114,19 @@ public class UpdateCcdCaseDataTest {
         UpdateType updateType = updateCcdCaseData.updateCcdRecordForChangesAndReturnUpdateType(
             gapsCaseData, existingCase);
 
-        assertEquals(UpdateType.DATA_UPDATE, updateType);
-        assertEquals(expectedAppellantSubscription, existingCase.getSubscriptions().getAppellantSubscription());
-        assertEquals(expectedRepSubscription, existingCase.getSubscriptions().getRepresentativeSubscription());
-        assertNull(existingCase.getSubscriptions().getAppointeeSubscription());
+        assertThat(updateType).isEqualTo(UpdateType.DATA_UPDATE);
+        assertThat(existingCase.getSubscriptions().getAppellantSubscription()).isEqualTo(expectedAppellantSubscription);
+        assertThat(existingCase.getSubscriptions().getRepresentativeSubscription()).isEqualTo(expectedRepSubscription);
+        assertThat(existingCase.getSubscriptions().getAppointeeSubscription()).isNull();
 
     }
 
-    @Test
-    @Parameters(method = "generateAppealScenarios")
-    public void givenCaseChange_shouldReturnUpdateTypeAccordingly(SscsCaseData gapsCaseData,
-                                                                  boolean updateEvent,
-                                                                  boolean updateAppellant,
-                                                                  UpdateType expectedUpdateType) {
+    @ParameterizedTest
+    @MethodSource("generateAppealScenarios")
+    void givenCaseChange_shouldReturnUpdateTypeAccordingly(SscsCaseData gapsCaseData,
+                                                           boolean updateEvent,
+                                                           boolean updateAppellant,
+                                                           UpdateType expectedUpdateType) {
         given(updateEvents.update(any(), any())).willReturn(updateEvent);
 
         given(updateCcdAppellantData.updateCcdAppellantData(any(), any())).willReturn(updateAppellant);
@@ -137,21 +139,20 @@ public class UpdateCcdCaseDataTest {
         UpdateType updateType = updateCcdCaseData.updateCcdRecordForChangesAndReturnUpdateType(
             gapsCaseData, null);
 
-        assertThat(updateType, is(expectedUpdateType));
+        assertThat(updateType).isEqualTo(expectedUpdateType);
     }
 
-    @SuppressWarnings("PMD.UnusedPrivateMethod")
-    private Object[] generateAppealScenarios() {
-        return new Object[]{
-            new Object[]{null, true, true, UpdateType.EVENT_UPDATE},
-            new Object[]{null, true, false, UpdateType.EVENT_UPDATE},
-            new Object[]{SSCS_CASE_DATA_WITH_NULL_APPEAL, true, true, UpdateType.EVENT_UPDATE},
-            new Object[]{SSCS_CASE_DATA_WITH_NULL_APPEAL, true, false, UpdateType.EVENT_UPDATE},
-            new Object[]{SSCS_CASE_DATA_WITH_NULL_APPEAL, false, true, UpdateType.NO_UPDATE},
-            new Object[]{SSCS_CASE_DATA_WITH_APPEAL, false, true, UpdateType.DATA_UPDATE},
-            new Object[]{SSCS_CASE_DATA_WITH_NULL_APPEAL_AND_NULL_RPC, false, true, UpdateType.NO_UPDATE},
-            new Object[]{SSCS_CASE_DATA_WITH_APPEAL_AND_RPC, false, true, UpdateType.DATA_UPDATE}
-        };
+    private static Stream<Arguments> generateAppealScenarios() {
+        return Stream.of(
+            Arguments.of(null, true, true, UpdateType.EVENT_UPDATE),
+            Arguments.of(null, true, false, UpdateType.EVENT_UPDATE),
+            Arguments.of(SSCS_CASE_DATA_WITH_NULL_APPEAL, true, true, UpdateType.EVENT_UPDATE),
+            Arguments.of(SSCS_CASE_DATA_WITH_NULL_APPEAL, true, false, UpdateType.EVENT_UPDATE),
+            Arguments.of(SSCS_CASE_DATA_WITH_NULL_APPEAL, false, true, UpdateType.NO_UPDATE),
+            Arguments.of(SSCS_CASE_DATA_WITH_APPEAL, false, true, UpdateType.DATA_UPDATE),
+            Arguments.of(SSCS_CASE_DATA_WITH_NULL_APPEAL_AND_NULL_RPC, false, true, UpdateType.NO_UPDATE),
+            Arguments.of(SSCS_CASE_DATA_WITH_APPEAL_AND_RPC, false, true, UpdateType.DATA_UPDATE)
+        );
     }
 
 }

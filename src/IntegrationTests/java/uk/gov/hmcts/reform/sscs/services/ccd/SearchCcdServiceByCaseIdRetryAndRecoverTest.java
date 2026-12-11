@@ -1,15 +1,13 @@
 package uk.gov.hmcts.reform.sscs.services.ccd;
 
-import static org.junit.Assert.assertTrue;
+import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.junit4.SpringRunner;
 import uk.gov.hmcts.reform.ccd.client.CoreCaseDataApi;
 import uk.gov.hmcts.reform.ccd.client.model.CaseDetails;
 import uk.gov.hmcts.reform.sscs.ccd.domain.SscsCaseDetails;
@@ -18,10 +16,9 @@ import uk.gov.hmcts.reform.sscs.idam.IdamService;
 import uk.gov.hmcts.reform.sscs.idam.IdamTokens;
 import uk.gov.hmcts.reform.sscs.services.sftp.SftpChannelAdapter;
 
-@RunWith(SpringRunner.class)
 @SpringBootTest
 @ActiveProfiles("test")
-public class SearchCcdServiceByCaseIdRetryAndRecoverTest {
+class SearchCcdServiceByCaseIdRetryAndRecoverTest {
 
     private static final String CASE_ID = "1111222233334444";
     private static final String AUTHORIZATION = "authorization";
@@ -39,11 +36,15 @@ public class SearchCcdServiceByCaseIdRetryAndRecoverTest {
     @MockitoBean
     private IdamService idamService;
 
-    @Autowired
     private CcdService ccdService;
 
+    @Autowired
+    SearchCcdServiceByCaseIdRetryAndRecoverTest(CcdService ccdService) {
+        this.ccdService = ccdService;
+    }
+
     @Test
-    public void givenFindCaseByRefFails_shouldRetryAndRecover() {
+    void givenFindCaseByRefFails_shouldRetryAndRecover() {
         when(coreCaseDataApi.readForCaseWorker(
             eq(AUTHORIZATION),
             eq(SERVICE_AUTHORIZATION),
@@ -97,6 +98,6 @@ public class SearchCcdServiceByCaseIdRetryAndRecoverTest {
                 anyString(),
                 any());
 
-        assertTrue(result.getId() == 10L);
+        assertThat(result.getId()).isEqualTo(10L);
     }
 }

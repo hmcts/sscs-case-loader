@@ -1,7 +1,7 @@
 package uk.gov.hmcts.reform.sscs.services;
 
 import static com.google.common.collect.Lists.newArrayList;
-import static org.junit.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -19,14 +19,12 @@ import static uk.gov.hmcts.reform.sscs.refdata.domain.RefKeyField.BEN_ASSESS_TYP
 
 import java.util.*;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.junit4.SpringRunner;
 import uk.gov.hmcts.reform.authorisation.generators.AuthTokenGenerator;
 import uk.gov.hmcts.reform.ccd.client.CoreCaseDataApi;
 import uk.gov.hmcts.reform.ccd.client.model.CaseDataContent;
@@ -41,9 +39,8 @@ import uk.gov.hmcts.reform.sscs.services.gaps2.files.Gaps2File;
 import uk.gov.hmcts.reform.sscs.services.refdata.ReferenceDataService;
 import uk.gov.hmcts.reform.sscs.services.sftp.SftpChannelAdapter;
 
-@RunWith(SpringRunner.class)
 @SpringBootTest
-public class ProcessCaseTest {
+class ProcessCaseTest {
 
     private static final String USER_AUTH =
         "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1"
@@ -80,14 +77,18 @@ public class ProcessCaseTest {
     @MockitoBean
     private RefDataRepository refDataRepository;
 
-    @Autowired
-    private ReferenceDataService referenceDataService;
+    private final ReferenceDataService referenceDataService;
+
+    private final CaseLoaderService caseLoaderService;
 
     @Autowired
-    private CaseLoaderService caseLoaderService;
+    ProcessCaseTest(ReferenceDataService referenceDataService, CaseLoaderService caseLoaderService) {
+        this.referenceDataService = referenceDataService;
+        this.caseLoaderService = caseLoaderService;
+    }
 
-    @Before
-    public void setUp() {
+    @BeforeEach
+    void setUp() {
 
         Map<String, Object> caseDataMap = new HashMap<>(1);
         Map<String, Object> evidenceMap = new LinkedHashMap<>();
@@ -174,7 +175,7 @@ public class ProcessCaseTest {
     }
 
     @Test
-    public void shouldBeSavedIntoCcdGivenDeltaXmlInSftp() {
+    void shouldBeSavedIntoCcdGivenDeltaXmlInSftp() {
 
         caseLoaderService.process();
 
@@ -213,7 +214,7 @@ public class ProcessCaseTest {
             capture.capture()
         );
 
-        assertEquals("Liverpool", ((SscsCaseData) capture.getValue().getData()).getProcessingVenue());
+        assertThat(((SscsCaseData) capture.getValue().getData()).getProcessingVenue()).isEqualTo("Liverpool");
     }
 
     private Appeal buildAppeal() {

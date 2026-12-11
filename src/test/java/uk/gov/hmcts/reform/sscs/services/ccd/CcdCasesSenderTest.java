@@ -231,10 +231,9 @@ public class CcdCasesSenderTest {
     @Test
     public void givenNonDigitalCaseAndGapsEvent_thenProcessGapsEventr_response_received_dwp_respond()
         throws IOException {
-        GapsEvent gapsEvent = RESPONSE_RECEIVED;
         EventType eventType = EventType.DWP_RESPOND;
         SscsCaseDetails sscsCaseDetails = getSscsCaseDetails(CASE_DETAILS_JSON);
-        SscsCaseData caseData = buildCaseData(gapsEvent);
+        SscsCaseData caseData = buildCaseData(RESPONSE_RECEIVED);
         caseData.setCreatedInGapsFrom(VALID_APPEAL.getCcdType());
         ccdCasesSender.sendUpdateCcdCases(caseData, sscsCaseDetails, idamTokens);
 
@@ -246,10 +245,9 @@ public class CcdCasesSenderTest {
     @Test
     public void givenNonDigitalCaseAndGapsEvent_thenProcessGapsEvent_appeal_received_appeal_received()
         throws IOException {
-        GapsEvent gapsEvent = APPEAL_RECEIVED;
         EventType eventType = EventType.APPEAL_RECEIVED;
         SscsCaseDetails sscsCaseDetails = getSscsCaseDetails(CASE_DETAILS_JSON);
-        SscsCaseData caseData = buildCaseData(gapsEvent);
+        SscsCaseData caseData = buildCaseData(APPEAL_RECEIVED);
         caseData.setCreatedInGapsFrom(VALID_APPEAL.getCcdType());
         ccdCasesSender.sendUpdateCcdCases(caseData, sscsCaseDetails, idamTokens);
 
@@ -375,7 +373,7 @@ public class CcdCasesSenderTest {
     @Test
     public void shouldNotUpdateEvidenceIfEvidenceIsUnchanged() throws Exception {
         final SscsCaseData caseData = SscsCaseData.builder()
-            .evidence(buildEvidence("2017-05-24"))
+            .evidence(buildEvidence())
             .events(Collections.singletonList(Event.builder()
                 .value(EventDetails.builder()
                     .type(APPEAL_RECEIVED.getType())
@@ -468,9 +466,9 @@ public class CcdCasesSenderTest {
             eq(existingCaseDetails.getId()), eq(caseData.getLatestEventType()),
             eq(SSCS_APPEAL_UPDATED_EVENT), eq(UPDATED_SSCS), eq(idamTokens));
 
-        HearingDetails hearingDetails = caseDataArgumentCaptor.getValue().getHearings().get(0).getValue();
+        HearingDetails hearingDetails = caseDataArgumentCaptor.getValue().getHearings().getFirst().getValue();
 
-        assertThat(caseDataArgumentCaptor.getValue().getHearings().size()).isEqualTo(1);
+        assertThat(caseDataArgumentCaptor.getValue().getHearings()).hasSize(1);
         assertThat(hearingDetails.getHearingDate() + hearingDetails.getTime())
             .isEqualTo("2018-04-0510:00:00");
     }
@@ -489,9 +487,9 @@ public class CcdCasesSenderTest {
             eq(existingCaseDetails.getId()), eq(caseData.getLatestEventType()),
             eq(SSCS_APPEAL_UPDATED_EVENT), eq(UPDATED_SSCS), eq(idamTokens));
 
-        HearingDetails hearingDetails = caseDataArgumentCaptor.getValue().getHearings().get(0).getValue();
+        HearingDetails hearingDetails = caseDataArgumentCaptor.getValue().getHearings().getFirst().getValue();
 
-        assertThat(caseDataArgumentCaptor.getValue().getHearings().size()).isEqualTo(2);
+        assertThat(caseDataArgumentCaptor.getValue().getHearings()).hasSize(2);
         assertThat(hearingDetails.getHearingDate() + hearingDetails.getTime())
             .isEqualTo("2017-05-2410:00");
     }
@@ -569,11 +567,11 @@ public class CcdCasesSenderTest {
             .build();
     }
 
-    private Evidence buildEvidence(String receivedDate) {
+    private Evidence buildEvidence() {
         DocumentDetails document1 = DocumentDetails.builder()
             .evidenceType("Medical evidence")
             .evidenceProvidedBy("Appellant")
-            .dateReceived(receivedDate)
+            .dateReceived("2017-05-24")
             .build();
 
         DocumentDetails document2 = DocumentDetails.builder()

@@ -1,12 +1,6 @@
 package uk.gov.hmcts.reform.sscs.services.ccd;
 
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.equalTo;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static uk.gov.hmcts.reform.sscs.CaseDetailsUtils.getSscsCaseDetails;
 import static uk.gov.hmcts.reform.sscs.services.ccd.UpdateCcdAppellantDataTestHelper.updateCcdDataNoWhenThereAreGapsDataWithNewAppointeeNameHappyPaths;
 import static uk.gov.hmcts.reform.sscs.services.ccd.UpdateCcdAppellantDataTestHelper.updateCcdDataWhenThereAreExistingCcdDataUpdatesWithEmptyFields;
@@ -27,17 +21,15 @@ import static uk.gov.hmcts.reform.sscs.services.ccd.UpdateCcdAppellantDataTestHe
 import static uk.gov.hmcts.reform.sscs.services.ccd.UpdateCcdAppellantDataTestHelper.updateCcdDataWhenThereAreGapsDataWithUpdatedPhoneHappyPaths;
 
 import java.io.IOException;
-import junitparams.JUnitParamsRunner;
-import junitparams.Parameters;
-import org.assertj.core.api.Assertions;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import uk.gov.hmcts.reform.sscs.ccd.domain.*;
-import uk.gov.hmcts.reform.sscs.services.ccd.UpdateCcdAppellantDataTestHelper.GapsAndCcdDataUpdateScenario;
 import uk.gov.hmcts.reform.sscs.services.ccd.UpdateCcdAppellantDataTestHelper.GapsAppellantData;
 
-@RunWith(JUnitParamsRunner.class)
-public class UpdateCcdAppellantDataTest {
+class UpdateCcdAppellantDataTest {
 
     private static final String CASE_DETAILS_WITH_SUBSCRIPTIONS_JSON = "CaseDetailsWithSubscriptions.json";
 
@@ -49,7 +41,7 @@ public class UpdateCcdAppellantDataTest {
     private final String normalisedNino = "AB554466B";
 
     @Test
-    public void givenAChangeInAppointee_shouldNotUnsubscribeAppointeeOrRep() {
+    void givenAChangeInAppointee_shouldNotUnsubscribeAppointeeOrRep() {
 
         SscsCaseData gapsCaseData = SscsCaseData.builder()
             .appeal(Appeal.builder()
@@ -113,15 +105,15 @@ public class UpdateCcdAppellantDataTest {
             .build();
 
         boolean isUpdated = updateCcdAppellantData.updateCcdAppellantData(gapsCaseData, existingCase);
-        assertTrue(isUpdated);
-        assertEquals(newName, existingCase.getAppeal().getAppellant().getAppointee().getName());
-        assertEquals(expectedRepSubscription, existingCase.getSubscriptions().getRepresentativeSubscription());
-        assertEquals(expectedAppointeeSubscription, existingCase.getSubscriptions().getAppointeeSubscription());
-        assertNull(existingCase.getSubscriptions().getAppellantSubscription());
+        assertThat(isUpdated).isTrue();
+        assertThat(existingCase.getAppeal().getAppellant().getAppointee().getName()).isEqualTo(newName);
+        assertThat(existingCase.getSubscriptions().getRepresentativeSubscription()).isEqualTo(expectedRepSubscription);
+        assertThat(existingCase.getSubscriptions().getAppointeeSubscription()).isEqualTo(expectedAppointeeSubscription);
+        assertThat(existingCase.getSubscriptions().getAppellantSubscription()).isNull();
     }
 
     @Test
-    public void givenAChangeInAppellant_shouldNotUnsubscribeAppellantOrRep() {
+    void givenAChangeInAppellant_shouldNotUnsubscribeAppellantOrRep() {
 
         SscsCaseData gapsCaseData = SscsCaseData.builder()
             .appeal(Appeal.builder()
@@ -181,15 +173,15 @@ public class UpdateCcdAppellantDataTest {
             .build();
 
         boolean isUpdated = updateCcdAppellantData.updateCcdAppellantData(gapsCaseData, existingCase);
-        assertTrue(isUpdated);
-        assertEquals(name, existingCase.getAppeal().getAppellant().getName());
-        assertEquals(expectedRepSubscription, existingCase.getSubscriptions().getRepresentativeSubscription());
-        assertEquals(expectedAppointeeSubscription, existingCase.getSubscriptions().getAppellantSubscription());
-        assertNull(existingCase.getSubscriptions().getAppointeeSubscription());
+        assertThat(isUpdated).isTrue();
+        assertThat(existingCase.getAppeal().getAppellant().getName()).isEqualTo(name);
+        assertThat(existingCase.getSubscriptions().getRepresentativeSubscription()).isEqualTo(expectedRepSubscription);
+        assertThat(existingCase.getSubscriptions().getAppellantSubscription()).isEqualTo(expectedAppointeeSubscription);
+        assertThat(existingCase.getSubscriptions().getAppointeeSubscription()).isNull();
     }
 
     @Test
-    public void givenAppellantUpdatesInGapsData_shouldNotOverwriteSubscriptions() throws Exception {
+    void givenAppellantUpdatesInGapsData_shouldNotOverwriteSubscriptions() throws Exception {
         gapsCaseData = CcdCasesSenderTest.buildTestCaseDataWithEventAndEvidence();
         Subscriptions subscription = Subscriptions.builder()
             .appellantSubscription(Subscription.builder()
@@ -206,14 +198,14 @@ public class UpdateCcdAppellantDataTest {
 
         Subscriptions subscriptions = existingCaseDetails.getData().getSubscriptions();
 
-        assertNotNull(subscriptions);
+        assertThat(subscriptions).isNotNull();
 
-        assertThat(subscriptions.getAppellantSubscription().getTya(), equalTo("abcde12345"));
+        assertThat(subscriptions.getAppellantSubscription().getTya()).isEqualTo("abcde12345");
     }
 
-    @Test
-    @Parameters(method = "generateScenariosWhenExistingCcdAppellantIsNullOrEmpty")
-    public void givenWeHaveToUpdateTheExistingCcdAppealDataAndGivenTheExistingAppellantIsNullOrEmpty_shouldUpdate(
+    @ParameterizedTest
+    @MethodSource("generateScenariosWhenExistingCcdAppellantIsNullOrEmpty")
+    void givenWeHaveToUpdateTheExistingCcdAppealDataAndGivenTheExistingAppellantIsNullOrEmpty_shouldUpdate(
         SscsCaseData existingCcdCaseData) {
         GapsAppellantData gapsAppellantData = new UpdateCcdAppellantDataTestHelper.GapsAppellantData(
             "first-name", "last-name", "email@email.com", "AB46575S");
@@ -240,32 +232,33 @@ public class UpdateCcdAppellantDataTest {
 
         boolean updateData = updateCcdAppellantData.updateCcdAppellantData(gapsCaseData, existingCcdCaseData);
 
-        assertTrue(updateData);
-        assertNull(existingCcdCaseData.getAppeal().getAppellant().getName());
-        assertThat(existingCcdCaseData.getAppeal().getAppellant().getContact().getEmail(),
-            equalTo(gapsAppellantData.email));
-        assertThat(existingCcdCaseData.getAppeal().getAppellant().getIdentity().getNino(),
-            equalTo(gapsAppellantData.nino));
+        assertThat(updateData).isTrue();
+        assertThat(existingCcdCaseData.getAppeal().getAppellant().getName()).isNull();
+        assertThat(existingCcdCaseData.getAppeal().getAppellant().getContact().getEmail())
+            .isEqualTo(gapsAppellantData.email);
+        assertThat(existingCcdCaseData.getAppeal().getAppellant().getIdentity().getNino())
+            .isEqualTo(gapsAppellantData.nino);
     }
 
-    @SuppressWarnings("PMD.UnusedPrivateMethod")
-    private Object[] generateScenariosWhenExistingCcdAppellantIsNullOrEmpty() throws IOException {
-        SscsCaseDetails existingCaseDetailsWithNullFields = getSscsCaseDetails(CcdCasesSenderTest.CASE_DETAILS_JSON);
+    private static Stream<Arguments> generateScenariosWhenExistingCcdAppellantIsNullOrEmpty() throws IOException {
+        SscsCaseDetails existingCaseDetailsWithNullFields =
+            getSscsCaseDetails(CcdCasesSenderTest.CASE_DETAILS_JSON);
         existingCaseDetailsWithNullFields.getData().getAppeal().setAppellant(null);
 
-        SscsCaseDetails existingCaseDetailsWithEmptyFields = getSscsCaseDetails(CcdCasesSenderTest.CASE_DETAILS_JSON);
+        SscsCaseDetails existingCaseDetailsWithEmptyFields =
+            getSscsCaseDetails(CcdCasesSenderTest.CASE_DETAILS_JSON);
         existingCaseDetailsWithEmptyFields.getData().getAppeal().setAppellant(Appellant.builder().build());
 
-        return new Object[] {
-            new Object[] {existingCaseDetailsWithEmptyFields.getData()},
-            new Object[] {existingCaseDetailsWithNullFields.getData()}
-        };
+        return Stream.of(
+            Arguments.of(existingCaseDetailsWithEmptyFields.getData()),
+            Arguments.of(existingCaseDetailsWithNullFields.getData())
+        );
     }
 
 
-    @Test
-    @Parameters(method = "generateScenariosWhenGapsAppellantIsNullOrEmpty")
-    public void givenWeHaveToUpdateTheExistingCcdAppealDataAndGivenTheGapsAppellantIsNullOrEmpty_shouldNotUpdate(
+    @ParameterizedTest
+    @MethodSource("generateScenariosWhenGapsAppellantIsNullOrEmpty")
+    void givenWeHaveToUpdateTheExistingCcdAppealDataAndGivenTheGapsAppellantIsNullOrEmpty_shouldNotUpdate(
         SscsCaseData gapsCaseData) throws IOException {
 
         existingCaseDetails = getSscsCaseDetails(CcdCasesSenderTest.CASE_DETAILS_JSON);
@@ -281,21 +274,21 @@ public class UpdateCcdAppellantDataTest {
             .setLastName(existingCcdAppellantData.lastName);
         existingCaseDetails.getData().getAppeal().getAppellant().getIdentity().setNino(existingCcdAppellantData.nino);
 
-        boolean updateData = updateCcdAppellantData.updateCcdAppellantData(gapsCaseData, existingCaseDetails.getData());
+        boolean updateData =
+            updateCcdAppellantData.updateCcdAppellantData(gapsCaseData, existingCaseDetails.getData());
 
-        assertFalse(updateData);
-        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getName().getFirstName(),
-            equalTo(existingCcdAppellantData.firstName));
-        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getName().getLastName(),
-            equalTo(existingCcdAppellantData.lastName));
-        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getContact().getEmail(),
-            equalTo(existingCcdAppellantData.email));
-        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getIdentity().getNino(),
-            equalTo(existingCcdAppellantData.nino));
+        assertThat(updateData).isFalse();
+        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getName().getFirstName())
+            .isEqualTo(existingCcdAppellantData.firstName);
+        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getName().getLastName())
+            .isEqualTo(existingCcdAppellantData.lastName);
+        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getContact().getEmail())
+            .isEqualTo(existingCcdAppellantData.email);
+        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getIdentity().getNino())
+            .isEqualTo(existingCcdAppellantData.nino);
     }
 
-    @SuppressWarnings("PMD.UnusedPrivateMethod")
-    private Object[] generateScenariosWhenGapsAppellantIsNullOrEmpty() {
+    private static Stream<Arguments> generateScenariosWhenGapsAppellantIsNullOrEmpty() {
         SscsCaseData gapsCaseDataWithNullAppellant = SscsCaseData.builder()
             .appeal(Appeal.builder()
                 .appellant(null)
@@ -308,14 +301,14 @@ public class UpdateCcdAppellantDataTest {
                 .build())
             .build();
 
-        return new Object[] {
-            new Object[] {gapsCaseDataWithNullAppellant},
-            new Object[] {gapsCaseDataWithEmptyAppellant}
-        };
+        return Stream.of(
+            Arguments.of(gapsCaseDataWithNullAppellant),
+            Arguments.of(gapsCaseDataWithEmptyAppellant)
+        );
     }
 
     @Test
-    public void givenWeHaveToUpdateTheExistingCcdAppealDataAndGivenTheExistingAppellantIsNull_shouldUpdate() {
+    void givenWeHaveToUpdateTheExistingCcdAppealDataAndGivenTheExistingAppellantIsNull_shouldUpdate() {
         GapsAppellantData gapsAppellantData = new UpdateCcdAppellantDataTestHelper.GapsAppellantData(
             "first-name", "last-name", "email@email.com", "AB46575S");
 
@@ -353,27 +346,24 @@ public class UpdateCcdAppellantDataTest {
             .build();
         boolean updateData = updateCcdAppellantData.updateCcdAppellantData(gapsCaseData, existingCcdCaseData);
 
-        assertTrue(updateData);
-        assertNull(existingCcdCaseData.getAppeal().getAppellant().getName());
-        assertThat(existingCcdCaseData.getAppeal().getAppellant().getContact().getEmail(),
-            equalTo(gapsAppellantData.email));
-        assertThat(existingCcdCaseData.getAppeal().getAppellant().getIdentity().getNino(),
-            equalTo(gapsAppellantData.nino));
-        assertNotNull(existingCcdCaseData.getAppeal().getAppellant().getAppointee());
-        assertNotNull(existingCcdCaseData.getAppeal().getAppellant().getAppointee().getContact());
-        assertThat(existingCcdCaseData.getAppeal().getAppellant().getAppointee().getContact().getEmail(),
-            equalTo("test@test.com"));
-        assertThat(existingCcdCaseData.getAppeal().getAppellant().getIsAppointee(),
-            equalTo("No"));
-        assertThat(existingCcdCaseData.getAppeal().getAppellant().getIsAddressSameAsAppointee(),
-            equalTo("Yes"));
-        assertThat(existingCcdCaseData.getAppeal().getAppellant().getConfidentialityRequired(),
-            equalTo(YesNo.NO));
-        assertNotNull(existingCcdCaseData.getAppeal().getAppellant().getRole());
+        assertThat(updateData).isTrue();
+        assertThat(existingCcdCaseData.getAppeal().getAppellant().getName()).isNull();
+        assertThat(existingCcdCaseData.getAppeal().getAppellant().getContact().getEmail())
+            .isEqualTo(gapsAppellantData.email);
+        assertThat(existingCcdCaseData.getAppeal().getAppellant().getIdentity().getNino())
+            .isEqualTo(gapsAppellantData.nino);
+        assertThat(existingCcdCaseData.getAppeal().getAppellant().getAppointee()).isNotNull();
+        assertThat(existingCcdCaseData.getAppeal().getAppellant().getAppointee().getContact()).isNotNull();
+        assertThat(existingCcdCaseData.getAppeal().getAppellant().getAppointee().getContact().getEmail())
+            .isEqualTo("test@test.com");
+        assertThat(existingCcdCaseData.getAppeal().getAppellant().getIsAppointee()).isEqualTo("No");
+        assertThat(existingCcdCaseData.getAppeal().getAppellant().getIsAddressSameAsAppointee()).isEqualTo("Yes");
+        assertThat(existingCcdCaseData.getAppeal().getAppellant().getConfidentialityRequired()).isEqualTo(YesNo.NO);
+        assertThat(existingCcdCaseData.getAppeal().getAppellant().getRole()).isNotNull();
     }
 
     @Test
-    public void shouldUpdateAppointeeWhenThereIsNoExistingAppointee() throws Exception {
+    void shouldUpdateAppointeeWhenThereIsNoExistingAppointee() throws Exception {
         Appellant appellant = Appellant.builder()
             .name(Name.builder().build())
             .contact(Contact.builder().build())
@@ -396,20 +386,21 @@ public class UpdateCcdAppellantDataTest {
 
         gapsCaseData.getAppeal().setAppellant(appellant);
         existingCaseDetails = getSscsCaseDetails(CcdCasesSenderTest.CASE_DETAILS_JSON);
-        boolean updateData = updateCcdAppellantData.updateCcdAppellantData(gapsCaseData, existingCaseDetails.getData());
+        boolean updateData =
+            updateCcdAppellantData.updateCcdAppellantData(gapsCaseData, existingCaseDetails.getData());
 
-        assertTrue(updateData);
-        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getIsAppointee(), equalTo("Yes"));
-        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getAppointee().getContact(),
-            equalTo(appellant.getAppointee().getContact()));
-        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getAppointee().getIdentity(),
-            equalTo(appellant.getAppointee().getIdentity()));
-        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getAppointee().getAddress(),
-            equalTo(appellant.getAppointee().getAddress()));
+        assertThat(updateData).isTrue();
+        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getIsAppointee()).isEqualTo("Yes");
+        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getAppointee().getContact())
+            .isEqualTo(appellant.getAppointee().getContact());
+        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getAppointee().getIdentity())
+            .isEqualTo(appellant.getAppointee().getIdentity());
+        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getAppointee().getAddress())
+            .isEqualTo(appellant.getAppointee().getAddress());
     }
 
     @Test
-    public void shouldNotpdateAppointeeNameWhenThereIsNoExistingAppointee() throws Exception {
+    void shouldNotpdateAppointeeNameWhenThereIsNoExistingAppointee() throws Exception {
         Appellant appellant = Appellant.builder()
             .name(Name.builder().build())
             .contact(Contact.builder().build())
@@ -435,18 +426,19 @@ public class UpdateCcdAppellantDataTest {
         existingCaseDetails.getData().getAppeal().getAppellant().setAppointee(
             Appointee.builder()
                 .name(Name.builder().firstName("").lastName("").build()).build());
-        boolean updateData = updateCcdAppellantData.updateCcdAppellantData(gapsCaseData, existingCaseDetails.getData());
+        boolean updateData =
+            updateCcdAppellantData.updateCcdAppellantData(gapsCaseData, existingCaseDetails.getData());
 
-        assertTrue(updateData);
-        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getIsAppointee(), equalTo("Yes"));
-        assertEquals("",
-            existingCaseDetails.getData().getAppeal().getAppellant().getAppointee().getName().getFirstName());
-        assertEquals("",
-            existingCaseDetails.getData().getAppeal().getAppellant().getAppointee().getName().getLastName());
+        assertThat(updateData).isTrue();
+        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getIsAppointee()).isEqualTo("Yes");
+        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getAppointee().getName().getFirstName())
+            .isEmpty();
+        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getAppointee().getName().getLastName())
+            .isEmpty();
     }
 
     @Test
-    public void givenAppellantNinoUpdatesInGapsData_shouldCompareExistingCcdNinoAndReturnUpdateTrue() throws Exception {
+    void givenAppellantNinoUpdatesInGapsData_shouldCompareExistingCcdNinoAndReturnUpdateTrue() throws Exception {
         Appellant appellant = Appellant.builder()
                 .name(Name.builder().build())
                 .contact(Contact.builder().build())
@@ -469,22 +461,20 @@ public class UpdateCcdAppellantDataTest {
         String deNormalisedNino = "AB 55 44 66 B";
         existingCaseDetails.getData().getAppeal().getAppellant().getIdentity().setNino(deNormalisedNino);
 
-        boolean updateData = updateCcdAppellantData.updateCcdAppellantData(gapsCaseData, existingCaseDetails.getData());
+        boolean updateData =
+            updateCcdAppellantData.updateCcdAppellantData(gapsCaseData, existingCaseDetails.getData());
 
-        assertTrue(updateData);
+        assertThat(updateData).isTrue();
 
-        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getName().getFirstName(),
-                equalTo(""));
-        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getName().getLastName(),
-                equalTo(""));
-        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getContact().getEmail(),
-                equalTo(""));
-        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getIdentity().getNino(),
-                equalTo(normalisedNino));
+        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getName().getFirstName()).isEmpty();
+        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getName().getLastName()).isEmpty();
+        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getContact().getEmail()).isEmpty();
+        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getIdentity().getNino())
+            .isEqualTo(normalisedNino);
     }
 
     @Test
-    public void givenAppellantNinoUpdatesInGapsData_shouldCompareExistingCcdNinoAndGenratedNionThenReturnUpdateFalse()
+    void givenAppellantNinoUpdatesInGapsData_shouldCompareExistingCcdNinoAndGenratedNionThenReturnUpdateFalse()
             throws Exception {
         Appellant appellant = Appellant.builder()
                 .name(Name.builder().build())
@@ -507,23 +497,21 @@ public class UpdateCcdAppellantDataTest {
         existingCaseDetails.getData().getAppeal().getAppellant().getContact().setEmail("");
         existingCaseDetails.getData().getAppeal().getAppellant().getIdentity().setNino(normalisedNino);
 
-        boolean updateData = updateCcdAppellantData.updateCcdAppellantData(gapsCaseData, existingCaseDetails.getData());
+        boolean updateData =
+            updateCcdAppellantData.updateCcdAppellantData(gapsCaseData, existingCaseDetails.getData());
 
-        assertFalse(updateData);
+        assertThat(updateData).isFalse();
 
-        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getName().getFirstName(),
-                equalTo(""));
-        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getName().getLastName(),
-                equalTo(""));
-        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getContact().getEmail(),
-                equalTo(""));
-        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getIdentity().getNino(),
-                equalTo(normalisedNino));
+        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getName().getFirstName()).isEmpty();
+        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getName().getLastName()).isEmpty();
+        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getContact().getEmail()).isEmpty();
+        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getIdentity().getNino())
+            .isEqualTo(normalisedNino);
     }
 
-    @Test
-    @Parameters(method = "generateUpdateCaseDataScenarios")
-    public void givenAppellantUpdatesInGapsData_shouldUpdateExistingCcdAppellantData(
+    @ParameterizedTest
+    @MethodSource("generateUpdateCaseDataScenarios")
+    void givenAppellantUpdatesInGapsData_shouldUpdateExistingCcdAppellantData(
         UpdateCcdAppellantDataTestHelper.GapsAndCcdDataUpdateScenario gapsAndCcdDataUpdateScenario,
         boolean expectedUpdateData) throws Exception {
 
@@ -566,102 +554,46 @@ public class UpdateCcdAppellantDataTest {
             gapsAndCcdDataUpdateScenario.existingCcdAppellantData.appointee);
         existingCaseDetails.getData().getAppeal().getAppellant().setIsAppointee("Yes");
 
-        boolean updateData = updateCcdAppellantData.updateCcdAppellantData(gapsCaseData, existingCaseDetails.getData());
+        boolean updateData =
+            updateCcdAppellantData.updateCcdAppellantData(gapsCaseData, existingCaseDetails.getData());
 
-        assertEquals(expectedUpdateData, updateData);
-        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getName().getFirstName(),
-            equalTo(gapsAndCcdDataUpdateScenario.expectedExistingCcdAppellantName.firstName));
-        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getName().getLastName(),
-            equalTo(gapsAndCcdDataUpdateScenario.expectedExistingCcdAppellantName.lastName));
-        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getContact().getEmail(),
-            equalTo(gapsAndCcdDataUpdateScenario.expectedExistingCcdAppellantName.email));
-        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getIdentity().getNino(),
-            equalTo(gapsAndCcdDataUpdateScenario.expectedExistingCcdAppellantName.nino));
+        assertThat(updateData).isEqualTo(expectedUpdateData);
+        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getName().getFirstName())
+            .isEqualTo(gapsAndCcdDataUpdateScenario.expectedExistingCcdAppellantName.firstName);
+        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getName().getLastName())
+            .isEqualTo(gapsAndCcdDataUpdateScenario.expectedExistingCcdAppellantName.lastName);
+        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getContact().getEmail())
+            .isEqualTo(gapsAndCcdDataUpdateScenario.expectedExistingCcdAppellantName.email);
+        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getIdentity().getNino())
+            .isEqualTo(gapsAndCcdDataUpdateScenario.expectedExistingCcdAppellantName.nino);
 
-        Assertions.assertThat(gapsAndCcdDataUpdateScenario.expectedExistingCcdAppellantName.appointee)
+        assertThat(gapsAndCcdDataUpdateScenario.expectedExistingCcdAppellantName.appointee)
             .usingRecursiveComparison()
             .ignoringFields("id")
             .isEqualTo(existingCaseDetails.getData().getAppeal().getAppellant().getAppointee());
 
-        assertThat(
-            existingCaseDetails.getData()
-                .getAppeal()
-                .getAppellant()
-                .getIsAppointee(),
-            equalTo("Yes"));
+        assertThat(existingCaseDetails.getData().getAppeal().getAppellant().getIsAppointee()).isEqualTo("Yes");
     }
 
-    @SuppressWarnings("PMD.UnusedPrivateMethod")
-    private Object[] generateUpdateCaseDataScenarios() {
-        GapsAndCcdDataUpdateScenario updateCcdDataWhenThereAreGapsDataUpdatesHappyPaths =
-            updateCcdDataWhenThereAreGapsDataUpdatesHappyPaths();
-
-        GapsAndCcdDataUpdateScenario updateCcdDataWhenThereAreGapsDataUpdatesWithEmptyFields =
-            updateCcdDataWhenThereAreGapsDataUpdatesWithEmptyFields();
-
-        GapsAndCcdDataUpdateScenario updateCcdDataWhenThereAreGapsDataUpdatesWithNullFields =
-            updateCcdDataWhenThereAreGapsDataUpdatesWithNullFields();
-
-        GapsAndCcdDataUpdateScenario updateCcdDataWhenThereAreExistingCcdDataUpdatesWithEmptyFields =
-            updateCcdDataWhenThereAreExistingCcdDataUpdatesWithEmptyFields();
-
-        GapsAndCcdDataUpdateScenario updateCcdDataWhenThereAreExistingCcdDataUpdatesWithNullFields =
-            updateCcdDataWhenThereAreExistingCcdDataUpdatesWithNullFields();
-
-        GapsAndCcdDataUpdateScenario updateCcdDataWhenThereAreGapsDataUpdatesWithNewAppointeeHappyPaths =
-            updateCcdDataWhenThereAreGapsDataUpdatesWithNewAppointeeHappyPaths();
-
-        GapsAndCcdDataUpdateScenario updateCcdDataWhenThereAreGapsDataUpdatesWithNewAppointeeContactHappyPaths =
-            updateCcdDataWhenThereAreGapsDataWithNewAppointeeContactHappyPaths();
-
-        GapsAndCcdDataUpdateScenario updateCcdDataWhenThereAreGapsDataUpdatesWithUpdatedAppointeeNameHappyPaths =
-            updateCcdDataNoWhenThereAreGapsDataWithNewAppointeeNameHappyPaths();
-
-        GapsAndCcdDataUpdateScenario updateCcdDataWhenThereAreGapsDataUpdatesWithNewAppointeeIdentityHappyPaths =
-            updateCcdDataWhenThereAreGapsDataWithNewAppointeeIdentityHappyPaths();
-
-        GapsAndCcdDataUpdateScenario updateCcdDataWhenThereAreGapsDataWithUpdatedMobileHappyPaths =
-            updateCcdDataWhenThereAreGapsDataWithUpdatedMobileHappyPaths();
-
-        GapsAndCcdDataUpdateScenario updateCcdDataWhenThereAreGapsDataWithUpdatedPhoneHappyPaths =
-            updateCcdDataWhenThereAreGapsDataWithUpdatedPhoneHappyPaths();
-
-        GapsAndCcdDataUpdateScenario updateCcdDataWhenThereAreGapsDataWithUpdatedAppointeeNinoHappyPaths =
-            updateCcdDataWhenThereAreGapsDataWithUpdatedAppointeeNinoHappyPaths();
-
-        GapsAndCcdDataUpdateScenario updateCcdDataWhenThereAreGapsDataUpdatesWithUpdatedAppointeeEmailHappyPaths =
-            updateCcdDataWhenThereAreGapsDataWithUpdatedAppointeeEmailHappyPaths();
-
-        GapsAndCcdDataUpdateScenario updateCcdDataWhenThereAreGapsDataUpdatesWithUpdatedAppointeeMobileHappyPaths =
-            updateCcdDataWhenThereAreGapsDataWithUpdatedAppointeeMobileHappyPaths();
-
-        GapsAndCcdDataUpdateScenario updateCcdDataWhenThereAreGapsDataUpdatesWithUpdatedAppointeePhoneHappyPaths =
-            updateCcdDataWhenThereAreGapsDataWithUpdatedAppointeePhoneHappyPaths();
-
-        GapsAndCcdDataUpdateScenario updateCcdDataWhenThereAreGapsDataUpdatesWithUpdatedAppointeeFirstNameHappyPaths =
-            updateCcdDataWhenThereAreGapsDataWithUpdatedAppointeeFirstNameHappyPaths();
-
-        GapsAndCcdDataUpdateScenario updateCcdDataWhenThereAreGapsDataUpdatesWithUpdatedAppointeeLastNameHappyPaths =
-            updateCcdDataWhenThereAreGapsDataWithUpdatedAppointeeLastNameHappyPaths();
-
-        return new Object[] {
-            new Object[] {updateCcdDataWhenThereAreGapsDataUpdatesHappyPaths, true},
-            new Object[] {updateCcdDataWhenThereAreGapsDataUpdatesWithEmptyFields, false},
-            new Object[] {updateCcdDataWhenThereAreGapsDataUpdatesWithNullFields, false},
-            new Object[] {updateCcdDataWhenThereAreExistingCcdDataUpdatesWithEmptyFields, true},
-            new Object[] {updateCcdDataWhenThereAreExistingCcdDataUpdatesWithNullFields, true},
-            new Object[] {updateCcdDataWhenThereAreGapsDataUpdatesWithNewAppointeeHappyPaths, true},
-            new Object[] {updateCcdDataWhenThereAreGapsDataUpdatesWithNewAppointeeContactHappyPaths, true},
-            new Object[] {updateCcdDataWhenThereAreGapsDataUpdatesWithUpdatedAppointeeNameHappyPaths, true},
-            new Object[] {updateCcdDataWhenThereAreGapsDataUpdatesWithNewAppointeeIdentityHappyPaths, true},
-            new Object[] {updateCcdDataWhenThereAreGapsDataWithUpdatedMobileHappyPaths, true},
-            new Object[] {updateCcdDataWhenThereAreGapsDataWithUpdatedPhoneHappyPaths, true},
-            new Object[] {updateCcdDataWhenThereAreGapsDataWithUpdatedAppointeeNinoHappyPaths, true},
-            new Object[] {updateCcdDataWhenThereAreGapsDataUpdatesWithUpdatedAppointeeEmailHappyPaths, true},
-            new Object[] {updateCcdDataWhenThereAreGapsDataUpdatesWithUpdatedAppointeeMobileHappyPaths, true},
-            new Object[] {updateCcdDataWhenThereAreGapsDataUpdatesWithUpdatedAppointeePhoneHappyPaths, true},
-            new Object[] {updateCcdDataWhenThereAreGapsDataUpdatesWithUpdatedAppointeeFirstNameHappyPaths, true},
-            new Object[] {updateCcdDataWhenThereAreGapsDataUpdatesWithUpdatedAppointeeLastNameHappyPaths, true}
-        };
+    private static Stream<Arguments> generateUpdateCaseDataScenarios() {
+        return Stream.of(
+            Arguments.of(updateCcdDataWhenThereAreGapsDataUpdatesHappyPaths(), true),
+            Arguments.of(updateCcdDataWhenThereAreGapsDataUpdatesWithEmptyFields(), false),
+            Arguments.of(updateCcdDataWhenThereAreGapsDataUpdatesWithNullFields(), false),
+            Arguments.of(updateCcdDataWhenThereAreExistingCcdDataUpdatesWithEmptyFields(), true),
+            Arguments.of(updateCcdDataWhenThereAreExistingCcdDataUpdatesWithNullFields(), true),
+            Arguments.of(updateCcdDataWhenThereAreGapsDataUpdatesWithNewAppointeeHappyPaths(), true),
+            Arguments.of(updateCcdDataWhenThereAreGapsDataWithNewAppointeeContactHappyPaths(), true),
+            Arguments.of(updateCcdDataNoWhenThereAreGapsDataWithNewAppointeeNameHappyPaths(), true),
+            Arguments.of(updateCcdDataWhenThereAreGapsDataWithNewAppointeeIdentityHappyPaths(), true),
+            Arguments.of(updateCcdDataWhenThereAreGapsDataWithUpdatedMobileHappyPaths(), true),
+            Arguments.of(updateCcdDataWhenThereAreGapsDataWithUpdatedPhoneHappyPaths(), true),
+            Arguments.of(updateCcdDataWhenThereAreGapsDataWithUpdatedAppointeeNinoHappyPaths(), true),
+            Arguments.of(updateCcdDataWhenThereAreGapsDataWithUpdatedAppointeeEmailHappyPaths(), true),
+            Arguments.of(updateCcdDataWhenThereAreGapsDataWithUpdatedAppointeeMobileHappyPaths(), true),
+            Arguments.of(updateCcdDataWhenThereAreGapsDataWithUpdatedAppointeePhoneHappyPaths(), true),
+            Arguments.of(updateCcdDataWhenThereAreGapsDataWithUpdatedAppointeeFirstNameHappyPaths(), true),
+            Arguments.of(updateCcdDataWhenThereAreGapsDataWithUpdatedAppointeeLastNameHappyPaths(), true)
+        );
     }
 }

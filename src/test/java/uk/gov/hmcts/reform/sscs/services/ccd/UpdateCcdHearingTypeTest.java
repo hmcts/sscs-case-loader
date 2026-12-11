@@ -1,35 +1,31 @@
 package uk.gov.hmcts.reform.sscs.services.ccd;
 
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.is;
-import static org.junit.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 import static uk.gov.hmcts.reform.sscs.ccd.domain.HearingType.*;
 
-import junitparams.JUnitParamsRunner;
-import junitparams.Parameters;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import java.util.stream.Stream;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import uk.gov.hmcts.reform.sscs.ccd.domain.Appeal;
 import uk.gov.hmcts.reform.sscs.ccd.domain.SscsCaseData;
 
-@RunWith(JUnitParamsRunner.class)
-public class UpdateCcdHearingTypeTest {
-    @Test
-    @Parameters(method = "generateHearingTypeUpdateScenarios")
-    public void givenGapsHearingTypeUpdate_shouldUpdateExistingCcdCase(SscsCaseData gapsCaseData,
-                                                                       SscsCaseData existingCcdCase,
-                                                                       boolean expectedUpdateData,
-                                                                       String expectedExistingHearingType) {
+class UpdateCcdHearingTypeTest {
+    @ParameterizedTest
+    @MethodSource("generateHearingTypeUpdateScenarios")
+    void givenGapsHearingTypeUpdate_shouldUpdateExistingCcdCase(SscsCaseData gapsCaseData,
+                                                                SscsCaseData existingCcdCase,
+                                                                boolean expectedUpdateData,
+                                                                String expectedExistingHearingType) {
 
         UpdateCcdHearingType updateCcdHearingType = new UpdateCcdHearingType();
         boolean updateData = updateCcdHearingType.updateHearingType(gapsCaseData, existingCcdCase);
 
-        assertEquals(expectedUpdateData, updateData);
-        assertThat(existingCcdCase.getAppeal().getHearingType(), is(expectedExistingHearingType));
+        assertThat(updateData).isEqualTo(expectedUpdateData);
+        assertThat(existingCcdCase.getAppeal().getHearingType()).isEqualTo(expectedExistingHearingType);
     }
 
-    @SuppressWarnings("PMD.UnusedPrivateMethod")
-    private Object[] generateHearingTypeUpdateScenarios() {
+    private static Stream<Arguments> generateHearingTypeUpdateScenarios() {
         SscsCaseData gapsCaseDataOralHearingType = SscsCaseData.builder()
             .appeal(Appeal.builder()
                 .hearingType(ORAL.getValue())
@@ -82,16 +78,16 @@ public class UpdateCcdHearingTypeTest {
                 .build())
             .build();
 
-        return new Object[]{
-            new Object[]{gapsCaseDataWithNullHearingType, existingCcdCase, false, "paper"},
-            new Object[]{gapsCaseDataWithMoreEmptyHearingType, existingCcdCase, false, "paper"},
+        return Stream.of(
+            Arguments.of(gapsCaseDataWithNullHearingType, existingCcdCase, false, "paper"),
+            Arguments.of(gapsCaseDataWithMoreEmptyHearingType, existingCcdCase, false, "paper"),
             // SSCS-7604 - Do not update hearing type to Domiciliary
-            new Object[]{gapsCaseDataDomiciliaryHearingType, existingCcdCase, false, "paper"},
-            new Object[]{gapsCaseDataOralHearingType, existingCcdCase, true, "oral"},
-            new Object[]{gapsCaseDataOralHearingType, existingCcdCaseWithNullHearingType, true, "oral"},
-            new Object[]{gapsCaseDataOralHearingType, existingCcdCaseWithEmptyHearingType, true, "oral"},
-            new Object[]{gapsCaseDataWithCorHearingType, existingCcdCaseCorHearingType, false, "cor"}
-        };
+            Arguments.of(gapsCaseDataDomiciliaryHearingType, existingCcdCase, false, "paper"),
+            Arguments.of(gapsCaseDataOralHearingType, existingCcdCase, true, "oral"),
+            Arguments.of(gapsCaseDataOralHearingType, existingCcdCaseWithNullHearingType, true, "oral"),
+            Arguments.of(gapsCaseDataOralHearingType, existingCcdCaseWithEmptyHearingType, true, "oral"),
+            Arguments.of(gapsCaseDataWithCorHearingType, existingCcdCaseCorHearingType, false, "cor")
+        );
     }
 
 }

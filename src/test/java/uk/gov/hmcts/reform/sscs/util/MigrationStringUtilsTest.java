@@ -1,6 +1,6 @@
 package uk.gov.hmcts.reform.sscs.util;
 
-import static org.junit.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 import static uk.gov.hmcts.reform.sscs.util.MigrationStringUtils.compressAndB64Encode;
 import static uk.gov.hmcts.reform.sscs.util.MigrationStringUtils.decompressAndB64Decode;
 
@@ -20,7 +20,7 @@ class MigrationStringUtilsTest {
 
         final String encodedString = compressAndB64Encode(UNENCODED_STRING);
 
-        assertEquals(encodedString, ENCODED_STRING);
+        assertThat(encodedString).isEqualTo(ENCODED_STRING);
     }
 
     @Test
@@ -28,6 +28,6 @@ class MigrationStringUtilsTest {
 
         final String decoded = decompressAndB64Decode(ENCODED_STRING);
 
-        assertEquals(decoded, UNENCODED_STRING);
+        assertThat(decoded).isEqualTo(UNENCODED_STRING);
     }
 }

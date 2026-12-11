@@ -1,17 +1,14 @@
 package uk.gov.hmcts.reform.sscs.services.mapper;
 
 import static com.google.common.collect.Lists.newArrayList;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Collections;
 import java.util.List;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.junit4.SpringRunner;
 import uk.gov.hmcts.reform.sscs.ccd.domain.Event;
 import uk.gov.hmcts.reform.sscs.ccd.domain.EventDetails;
 import uk.gov.hmcts.reform.sscs.models.GapsEvent;
@@ -21,21 +18,24 @@ import uk.gov.hmcts.reform.sscs.models.deserialize.gaps2.PostponementRequests;
 import uk.gov.hmcts.reform.sscs.services.refdata.ReferenceDataService;
 import uk.gov.hmcts.reform.sscs.services.sftp.SftpChannelAdapter;
 
-@RunWith(SpringRunner.class)
 @SpringBootTest
-public class CaseDataBuilderTest extends CaseDataBuilderBaseTest {
+class CaseDataBuilderTest extends CaseDataBuilderBaseTest {
 
     @MockitoBean
     private SftpChannelAdapter channelAdapter;
-    @Autowired
     private CaseDataBuilder caseDataBuilder;
-    @Autowired
     private ReferenceDataService referenceDataService;
     private List<Event> events;
 
+    @Autowired
+    CaseDataBuilderTest(CaseDataBuilder caseDataBuilder, ReferenceDataService referenceDataService) {
+        this.caseDataBuilder = caseDataBuilder;
+        this.referenceDataService = referenceDataService;
+    }
+
 
     @Test
-    public void whenBuildEventMethodIsCalledThenItReturnsAnEventListSortedByDateInDescOrder() {
+    void whenBuildEventMethodIsCalledThenItReturnsAnEventListSortedByDateInDescOrder() {
         AppealCase appealCaseWithMinorStatusId27AndPostponedRequestAndMajorStatuses = AppealCase.builder()
             .appealCaseCaseCodeId("1")
             .majorStatus(Collections.singletonList(
@@ -53,14 +53,14 @@ public class CaseDataBuilderTest extends CaseDataBuilderBaseTest {
 
         events = caseDataBuilder.buildEvent(appealCaseWithMinorStatusId27AndPostponedRequestAndMajorStatuses);
 
-        assertTrue("events size only has 1 element", events.size() > 1);
-        EventDetails actualMostRecentEvent = events.get(0).getValue();
-        assertEquals("expected most recent Event is wrong",
-            actualMostRecentEvent.getType(), GapsEvent.HEARING_POSTPONED.getType());
+        assertThat(events).as("events size only has 1 element").hasSizeGreaterThan(1);
+        EventDetails actualMostRecentEvent = events.getFirst().getValue();
+        assertThat(actualMostRecentEvent.getType()).as("expected most recent Event is wrong")
+            .isEqualTo(GapsEvent.HEARING_POSTPONED.getType());
     }
 
     @Test
-    public void givenThatThereIsAOutComeIdInHearingAndItsInRangeOf110To126ThenAAdjournedEventShouldBeCreated() {
+    void givenThatThereIsAOutComeIdInHearingAndItsInRangeOf110To126ThenAAdjournedEventShouldBeCreated() {
         AppealCase appealCase = AppealCase.builder()
             .appealCaseCaseCodeId("1")
             .majorStatus(Collections.singletonList(
@@ -71,11 +71,11 @@ public class CaseDataBuilderTest extends CaseDataBuilderBaseTest {
 
         events = caseDataBuilder.buildEvent(appealCase);
 
-        assertEquals(events.get(0).getValue().getType(), GapsEvent.HEARING_ADJOURNED.getType());
+        assertThat(events.get(0).getValue().getType()).isEqualTo(GapsEvent.HEARING_ADJOURNED.getType());
     }
 
     @Test
-    public void givenThatThereIsAOutComeIdInHearingAndItsInRangeOf12o16ThenPostponedEventShouldBeCreated() {
+    void givenThatThereIsAOutComeIdInHearingAndItsInRangeOf12o16ThenPostponedEventShouldBeCreated() {
         AppealCase appealCase = AppealCase.builder()
             .appealCaseCaseCodeId("1")
             .majorStatus(Collections.singletonList(
@@ -86,12 +86,12 @@ public class CaseDataBuilderTest extends CaseDataBuilderBaseTest {
 
         events = caseDataBuilder.buildEvent(appealCase);
 
-        assertEquals(events.get(0).getValue().getType(), GapsEvent.HEARING_POSTPONED.getType());
+        assertThat(events.get(0).getValue().getType()).isEqualTo(GapsEvent.HEARING_POSTPONED.getType());
 
     }
 
     @Test
-    public void givenThatMultipleHearingsThenIfVenueNotPresentThenItShouldCheckOtherHearingVenueIds() {
+    void givenThatMultipleHearingsThenIfVenueNotPresentThenItShouldCheckOtherHearingVenueIds() {
         Hearing hearing1 = Hearing.builder().hearingId("1").venueId("123456").outcomeId("12")
             .sessionDate("2017-05-27T00:00:00+01:00").build();
         Hearing hearing2 = Hearing.builder().hearingId("2").venueId("30").outcomeId("12")
@@ -110,11 +110,11 @@ public class CaseDataBuilderTest extends CaseDataBuilderBaseTest {
 
         List<uk.gov.hmcts.reform.sscs.ccd.domain.Hearing> hearingList = caseDataBuilder.buildHearings(appealCase);
 
-        assertEquals(2, hearingList.size());
-        assertEquals(hearing2.getHearingId(), hearingList.get(0).getValue().getHearingId());
-        assertEquals(hearing2.getVenueId(), hearingList.get(0).getValue().getVenueId());
-        assertEquals(hearing4.getHearingId(), hearingList.get(1).getValue().getHearingId());
-        assertEquals(hearing4.getVenueId(), hearingList.get(1).getValue().getVenueId());
+        assertThat(hearingList).hasSize(2);
+        assertThat(hearingList.get(0).getValue().getHearingId()).isEqualTo(hearing2.getHearingId());
+        assertThat(hearingList.get(0).getValue().getVenueId()).isEqualTo(hearing2.getVenueId());
+        assertThat(hearingList.get(1).getValue().getHearingId()).isEqualTo(hearing4.getHearingId());
+        assertThat(hearingList.get(1).getValue().getVenueId()).isEqualTo(hearing4.getVenueId());
     }
 
     private List<Hearing> getHearing() {

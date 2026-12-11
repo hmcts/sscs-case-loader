@@ -1,8 +1,8 @@
 package uk.gov.hmcts.reform.sscs.services.sftp;
 
 import static com.google.common.collect.Lists.newArrayList;
-import static org.hamcrest.CoreMatchers.is;
-import static org.hamcrest.MatcherAssert.assertThat;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
@@ -18,17 +18,17 @@ import java.nio.charset.Charset;
 import java.util.List;
 import java.util.Vector;
 import org.apache.commons.io.IOUtils;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 import uk.gov.hmcts.reform.sscs.config.properties.SftpSshProperties;
 import uk.gov.hmcts.reform.sscs.exceptions.SftpCustomException;
 import uk.gov.hmcts.reform.sscs.services.gaps2.files.Gaps2File;
 
-@RunWith(MockitoJUnitRunner.class)
-public class SftpChannelAdapterTest {
+@ExtendWith(MockitoExtension.class)
+class SftpChannelAdapterTest {
 
     @Mock
     private JSch jsch;
@@ -47,30 +47,30 @@ public class SftpChannelAdapterTest {
 
     private final SftpSshProperties props = new SftpSshProperties();
 
-    private static final String rname1 = "SSCS_Extract_Reference_2000-01-01-01-01-01.xml";
-    private static final String rname2 = "SSCS_Extract_Reference_2000-01-01-01-01-02.xml";
-    private static final String rname3 = "SSCS_Extract_Reference_2000-01-01-01-01-03.xml";
-    private static final String dname1 = "SSCS_Extract_Delta_2000-01-01-01-01-01.xml";
-    private static final String dname2 = "SSCS_Extract_Delta_2000-01-01-01-01-02.xml";
-    private static final String dname3 = "SSCS_Extract_Delta_2000-01-01-01-01-03.xml";
+    private static final String RNAME_1 = "SSCS_Extract_Reference_2000-01-01-01-01-01.xml";
+    private static final String RNAME_2 = "SSCS_Extract_Reference_2000-01-01-01-01-02.xml";
+    private static final String RNAME_3 = "SSCS_Extract_Reference_2000-01-01-01-01-03.xml";
+    private static final String DNAME_1 = "SSCS_Extract_Delta_2000-01-01-01-01-01.xml";
+    private static final String DNAME_2 = "SSCS_Extract_Delta_2000-01-01-01-01-02.xml";
+    private static final String DNAME_3 = "SSCS_Extract_Delta_2000-01-01-01-01-03.xml";
     private SftpChannelAdapter sftp;
 
-    @Before
-    public void setUp() throws Exception {
+    @BeforeEach
+    void setUp() throws Exception {
         props.setHost("host");
         props.setInputDirectory("in");
         props.setKeyLocation("key");
         props.setPort(123);
         props.setUsername("user");
 
-        when(jsch.getSession(
+        lenient().when(jsch.getSession(
             "user",
             "host",
             123)).thenReturn(session);
-        when(session.openChannel("sftp")).thenReturn(channel);
-        when(channel.get("xxx")).thenReturn(new ByteArrayInputStream("abc".getBytes()));
+        lenient().when(session.openChannel("sftp")).thenReturn(channel);
+        lenient().when(channel.get("xxx")).thenReturn(new ByteArrayInputStream("abc".getBytes()));
 
-        when(entry.getAttrs()).thenReturn(sftpattrs);
+        lenient().when(entry.getAttrs()).thenReturn(sftpattrs);
 
         sftp = new SftpChannelAdapter(jsch, props);
     }
@@ -87,7 +87,7 @@ public class SftpChannelAdapterTest {
     }
 
     @Test
-    public void shouldCheckDirectoriesGivenInitialising() throws Exception {
+    void shouldCheckDirectoriesGivenInitialising() throws Exception {
         sftp.init();
         verify(channel).stat("processed/");
         verify(channel).stat("failed/");
@@ -96,7 +96,7 @@ public class SftpChannelAdapterTest {
     }
 
     @Test
-    public void shouldCreateDirectoriesGivenNoneSet() throws Exception {
+    void shouldCreateDirectoriesGivenNoneSet() throws Exception {
         doThrow(new SftpException(1, "")).when(channel).stat("processed/");
         doThrow(new SftpException(1, "")).when(channel).stat("failed/");
 
@@ -110,70 +110,65 @@ public class SftpChannelAdapterTest {
         verifyConnection();
     }
 
-    @Test(expected = SftpCustomException.class)
-    public void shouldNotCreateDirectoriesGivenNoneSetAndThrowException() throws SftpException {
+    @Test
+    void shouldNotCreateDirectoriesGivenNoneSetAndThrowException() throws SftpException {
         doThrow(SftpException.class).when(channel).stat(anyString());
         doThrow(SftpException.class).when(channel).mkdir(anyString());
 
-        sftp.init();
-
+        assertThatThrownBy(() -> sftp.init()).isInstanceOf(SftpCustomException.class);
     }
 
-    @Test(expected = SftpCustomException.class)
-    public void shouldThrowExceptionOnInitializeJch() throws JSchException {
+    @Test
+    void shouldThrowExceptionOnInitializeJch() throws JSchException {
         doThrow(JSchException.class).when(jsch).addIdentity(any(), any(), any(), any());
 
-        sftp.init();
-
+        assertThatThrownBy(() -> sftp.init()).isInstanceOf(SftpCustomException.class);
     }
 
-    @Test(expected = SftpCustomException.class)
-    public void shouldThrowExceptionOnSessionConnect() throws JSchException {
+    @Test
+    void shouldThrowExceptionOnSessionConnect() throws JSchException {
         doThrow(JSchException.class).when(session).connect(anyInt());
 
-        sftp.init();
-
+        assertThatThrownBy(() -> sftp.init()).isInstanceOf(SftpCustomException.class);
     }
 
-    @Test(expected = SftpCustomException.class)
-    public void shouldThrowExceptionOnChannelConnect() throws JSchException {
+    @Test
+    void shouldThrowExceptionOnChannelConnect() throws JSchException {
         doThrow(JSchException.class).when(channel).connect();
 
-        sftp.init();
-
+        assertThatThrownBy(() -> sftp.init()).isInstanceOf(SftpCustomException.class);
     }
 
-    @Test(expected = SftpCustomException.class)
-    public void shouldThrowExceptionOnChannelCd() throws SftpException {
+    @Test
+    void shouldThrowExceptionOnChannelCd() throws SftpException {
         doThrow(SftpException.class).when(channel).cd(anyString());
 
-        sftp.init();
-
+        assertThatThrownBy(() -> sftp.init()).isInstanceOf(SftpCustomException.class);
     }
 
     @SuppressWarnings("unchecked")
     @Test
-    public void shouldReturnListOfFilesGivenPath() throws Exception {
+    void shouldReturnListOfFilesGivenPath() throws Exception {
         List<ChannelSftp.LsEntry> lsEntries = newArrayList(entry, entry, entry, entry, entry, entry);
 
         when(entry.getFilename())
-            .thenReturn(rname2)
-            .thenReturn(dname1)
-            .thenReturn(dname2)
-            .thenReturn(dname3)
-            .thenReturn(rname1)
-            .thenReturn(rname3);
+            .thenReturn(RNAME_2)
+            .thenReturn(DNAME_1)
+            .thenReturn(DNAME_2)
+            .thenReturn(DNAME_3)
+            .thenReturn(RNAME_1)
+            .thenReturn(RNAME_3);
 
-        when(channel.ls("*.xml")).thenReturn(new Vector(lsEntries)); //NOPMD
+        when(channel.ls("*.xml")).thenReturn(new Vector<>(lsEntries)); //NOPMD
 
         List<Gaps2File> list = sftp.listIncoming();
-        assertThat(list.size(), is(6));
-        assertThat(list.get(0).getName(), is(rname1));
-        assertThat(list.get(1).getName(), is(dname1));
-        assertThat(list.get(2).getName(), is(rname2));
-        assertThat(list.get(3).getName(), is(dname2));
-        assertThat(list.get(4).getName(), is(rname3));
-        assertThat(list.get(5).getName(), is(dname3));
+        assertThat(list).hasSize(6);
+        assertThat(list.get(0).getName()).isEqualTo(RNAME_1);
+        assertThat(list.get(1).getName()).isEqualTo(DNAME_1);
+        assertThat(list.get(2).getName()).isEqualTo(RNAME_2);
+        assertThat(list.get(3).getName()).isEqualTo(DNAME_2);
+        assertThat(list.get(4).getName()).isEqualTo(RNAME_3);
+        assertThat(list.get(5).getName()).isEqualTo(DNAME_3);
 
         verify(channel).ls("*.xml");
 
@@ -182,16 +177,16 @@ public class SftpChannelAdapterTest {
 
     @SuppressWarnings("unchecked")
     @Test
-    public void shouldReturnFilesGivenProcessedFilesExists() throws Exception {
+    void shouldReturnFilesGivenProcessedFilesExists() throws Exception {
         List<ChannelSftp.LsEntry> lsEntries = newArrayList(entry, entry);
 
-        when(entry.getFilename()).thenReturn(dname1).thenReturn(dname2);
-        when(channel.ls("processed/*.xml")).thenReturn(new Vector(lsEntries)); //NOPMD
+        when(entry.getFilename()).thenReturn(DNAME_1).thenReturn(DNAME_2);
+        when(channel.ls("processed/*.xml")).thenReturn(new Vector<>(lsEntries)); //NOPMD
 
         List<Gaps2File> list = sftp.listProcessed();
-        assertThat(list.size(), is(2));
-        assertThat(list.get(0).getName(), is(dname1));
-        assertThat(list.get(1).getName(), is(dname2));
+        assertThat(list).hasSize(2);
+        assertThat(list.get(0).getName()).isEqualTo(DNAME_1);
+        assertThat(list.get(1).getName()).isEqualTo(DNAME_2);
 
         verify(channel).ls("processed/*.xml");
 
@@ -200,84 +195,83 @@ public class SftpChannelAdapterTest {
 
     @SuppressWarnings("unchecked")
     @Test
-    public void shouldReturnFileGivenFailedFileExists() throws Exception {
+    void shouldReturnFileGivenFailedFileExists() throws Exception {
         List<ChannelSftp.LsEntry> lsEntries = newArrayList(entry);
 
-        when(entry.getFilename()).thenReturn(dname1);
-        when(channel.ls("failed/*.xml")).thenReturn(new Vector(lsEntries)); //NOPMD
+        when(entry.getFilename()).thenReturn(DNAME_1);
+        when(channel.ls("failed/*.xml")).thenReturn(new Vector<>(lsEntries)); //NOPMD
 
         List<Gaps2File> list = sftp.listFailed();
-        assertThat(list.size(), is(1));
-        assertThat(list.get(0).getName(), is(dname1));
+        assertThat(list).hasSize(1);
+        assertThat(list.getFirst().getName()).isEqualTo(DNAME_1);
 
         verify(channel).ls("failed/*.xml");
 
         verifyConnection();
     }
 
-    @Test(expected = SftpCustomException.class)
-    public void shouldThrowSftpExceptionOnListFiles() throws Exception {
+    @Test
+    void shouldThrowSftpExceptionOnListFiles() throws Exception {
 
         doThrow(SftpException.class).when(channel).ls("failed/*.xml");
 
-        sftp.listFailed();
+        assertThatThrownBy(() -> sftp.listFailed()).isInstanceOf(SftpCustomException.class);
     }
 
-    @Test(expected = Exception.class)
-    public void shouldThrowExceptionIfThrowExceptionOnListFiles() throws Exception {
+    @Test
+    void shouldThrowExceptionIfThrowExceptionOnListFiles() throws Exception {
 
         doThrow(NullPointerException.class).when(channel).ls("failed/*.xml");
 
-        List<Gaps2File> list = sftp.listFailed();
+        assertThatThrownBy(() -> sftp.listFailed()).isInstanceOf(Exception.class);
         verify(channel).ls("failed/*.xml");
 
         verifyConnection();
     }
 
-    @Test(expected = Exception.class)
+    @Test
     @SuppressWarnings("unchecked") // API is unchecked
-    public void shouldThrowExceptionIfProcessedFolderIsEmpty() throws Exception {
-        List<ChannelSftp.LsEntry> lsEntries = newArrayList();
-        when(channel.ls("processed/*.xml")).thenReturn(new Vector(lsEntries));
+    void shouldThrowExceptionIfProcessedFolderIsEmpty() throws Exception {
+        when(channel.ls("processed/*.xml")).thenReturn(new Vector<>(newArrayList()));
 
-        List<Gaps2File> list = sftp.listProcessed();
+        assertThatThrownBy(() -> sftp.listProcessed()).isInstanceOf(Exception.class);
         verify(channel).ls("processed/*.xml");
 
         verifyConnection();
     }
 
     @Test
-    public void shouldReturnInputStreamGivenAFileName() throws Exception {
+    void shouldReturnInputStreamGivenAFileName() throws Exception {
         InputStream is = sftp.getInputStream("xxx");
-        assertThat(IOUtils.toString(is, Charset.defaultCharset()), is("abc"));
+        assertThat(IOUtils.toString(is, Charset.defaultCharset())).isEqualTo("abc");
 
         verify(channel).get("xxx");
 
         verifyConnection();
     }
 
-    @Test(expected = SftpCustomException.class)
-    public void shouldThrowExceptionGettingIsGivenGetFails() throws SftpException {
+    @Test
+    void shouldThrowExceptionGettingIsGivenGetFails() throws SftpException {
         doThrow(SftpException.class).when(channel).get(anyString());
-        sftp.getInputStream("xxx");
+        assertThatThrownBy(() -> sftp.getInputStream("xxx")).isInstanceOf(SftpCustomException.class);
     }
 
     @Test
-    public void shouldMoveAFileGivenTheDestination() throws SftpException, JSchException {
+    void shouldMoveAFileGivenTheDestination() throws SftpException, JSchException {
         sftp.move(true, "xxx");
         verify(channel).connect();
         verify(channel).put(SftpChannelAdapter.DUMMY, "processed/xxx");
         verifyConnection();
     }
 
-    @Test(expected = SftpCustomException.class)
-    public void shouldThrowExceptionGivenMoveFails() throws Exception {
+    @Test
+    void shouldThrowExceptionGivenMoveFails() throws Exception {
         doThrow(SftpException.class).when(channel).put(any(InputStream.class), any());
-        sftp.move(true, "xxx");
+        assertThatThrownBy(() -> sftp.move(true, "xxx")).isInstanceOf(SftpCustomException.class);
     }
 
     @Test
-    public void shouldCloseAllSessions() throws Exception {
+    void shouldCloseAllSessions() throws Exception {
         sftp.init();
         sftp.openConnectedChannel(2);
 
@@ -289,7 +283,7 @@ public class SftpChannelAdapterTest {
     }
 
     @Test
-    public void shouldReusableOpenConnectedChannel() throws Exception {
+    void shouldReusableOpenConnectedChannel() throws Exception {
         sftp.init();
 
         sftp.openConnectedChannel(2);

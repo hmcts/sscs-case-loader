@@ -1,22 +1,21 @@
 package uk.gov.hmcts.reform.sscs.services;
 
-import static org.hamcrest.CoreMatchers.is;
-import static org.hamcrest.MatcherAssert.assertThat;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 import java.io.InputStream;
 import java.util.List;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 import uk.gov.hmcts.reform.sscs.ccd.domain.SscsCaseData;
 import uk.gov.hmcts.reform.sscs.services.mapper.TransformAppealCaseToCaseData;
 
-@RunWith(MockitoJUnitRunner.class)
-public class TransformationServiceTest {
+@ExtendWith(MockitoExtension.class)
+class TransformationServiceTest {
 
     @Mock
     private TransformAppealCaseToCaseData transformAppealCaseToCaseData;
@@ -26,8 +25,8 @@ public class TransformationServiceTest {
     private InputStream is;
     private List<SscsCaseData> caseDataList;
 
-    @Before
-    public void setUp() {
+    @BeforeEach
+    void setUp() {
         transformationService = new TransformationService(transformAppealCaseToCaseData,
             "2017-01-01");
 
@@ -39,42 +38,42 @@ public class TransformationServiceTest {
         caseDataWithCcdId.setCaseReference(null);
         caseDataWithCcdId.setCcdCaseId("1234567890");
 
-        when(transformAppealCaseToCaseData.transform(any()))
+        lenient().when(transformAppealCaseToCaseData.transform(any()))
             .thenReturn(caseDataWithScReference)
             .thenReturn(caseDataWithCcdId);
     }
 
     @Test
-    public void shouldReturnListOfCasesGivenDeltaAsInputStream() {
+    void shouldReturnListOfCasesGivenDeltaAsInputStream() {
         is = getClass().getClassLoader().getResourceAsStream("process_case_test_delta.xml");
         caseDataList = transformationService.transform(is);
-        assertThat(caseDataList.size(), is(2));
-        assertThat(caseDataList.get(0), is(caseDataWithScReference));
-        assertThat(caseDataList.get(1), is(caseDataWithCcdId));
+        assertThat(caseDataList).hasSize(2);
+        assertThat(caseDataList.get(0)).isEqualTo(caseDataWithScReference);
+        assertThat(caseDataList.get(1)).isEqualTo(caseDataWithCcdId);
     }
 
     @Test
-    public void givenDeltaWithNoCases_shouldReturnZeroCases() {
+    void givenDeltaWithNoCases_shouldReturnZeroCases() {
         is = getClass().getClassLoader().getResourceAsStream("delta_with_no_cases.xml");
         caseDataList = transformationService.transform(is);
-        assertThat(caseDataList.size(), is(0));
+        assertThat(caseDataList).isEmpty();
     }
 
     @Test
-    public void givenAGapsCaseWithACreationDateBeforeThanTheIgnoreDate_shouldNotBeProcessed() {
+    void givenAGapsCaseWithACreationDateBeforeThanTheIgnoreDate_shouldNotBeProcessed() {
         is = getClass().getClassLoader().getResourceAsStream("process_ignore_case_test_delta.xml");
         caseDataList = transformationService.transform(is);
 
-        assertThat(caseDataList.size(), is(0));
+        assertThat(caseDataList).isEmpty();
         verifyNoMoreInteractions(transformAppealCaseToCaseData);
     }
 
     @Test
-    public void givenAGapsCaseWithACaseWithRoboticNino_shouldNotBeProcessed() {
+    void givenAGapsCaseWithACaseWithRoboticNino_shouldNotBeProcessed() {
         is = getClass().getClassLoader().getResourceAsStream("process_case_with_robotic_nino_test_delta.xml");
         caseDataList = transformationService.transform(is);
 
-        assertThat(caseDataList.size(), is(0));
+        assertThat(caseDataList).isEmpty();
         verifyNoMoreInteractions(transformAppealCaseToCaseData);
     }
 }

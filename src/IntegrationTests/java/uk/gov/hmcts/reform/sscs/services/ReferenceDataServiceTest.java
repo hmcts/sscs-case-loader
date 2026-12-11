@@ -1,43 +1,43 @@
 package uk.gov.hmcts.reform.sscs.services;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.junit4.SpringRunner;
 import uk.gov.hmcts.reform.sscs.model.VenueDetails;
 import uk.gov.hmcts.reform.sscs.refdata.RefDataRepository;
 import uk.gov.hmcts.reform.sscs.service.VenueDataLoader;
 import uk.gov.hmcts.reform.sscs.services.refdata.ReferenceDataService;
 import uk.gov.hmcts.reform.sscs.services.sftp.SftpChannelAdapter;
 
-@RunWith(SpringRunner.class)
 @SpringBootTest
-public class ReferenceDataServiceTest {
+class ReferenceDataServiceTest {
 
     @MockitoBean
     private SftpChannelAdapter channelAdapter;
 
-    @Autowired
-    private VenueDataLoader venueDataLoader;
+    private final VenueDataLoader venueDataLoader;
 
-    @Autowired
-    private RefDataRepository refDataRepo;
+    private final RefDataRepository refDataRepo;
 
     private ReferenceDataService referenceDataService;
 
-    @Before
-    public void setUp() {
+    @Autowired
+    ReferenceDataServiceTest(VenueDataLoader venueDataLoader, RefDataRepository refDataRepo) {
+        this.venueDataLoader = venueDataLoader;
+        this.refDataRepo = refDataRepo;
+    }
+
+    @BeforeEach
+    void setUp() {
         referenceDataService = new ReferenceDataService(venueDataLoader);
     }
 
     @Test
-    public void givenVenueIdShouldReturnVenueDetails() {
+    void givenVenueIdShouldReturnVenueDetails() {
         VenueDetails venueDetails = VenueDetails.builder()
             .venueId("43")
             .threeDigitReference("SC043")
@@ -58,14 +58,14 @@ public class ReferenceDataServiceTest {
             .epimsId("497356")
             .build();
 
-        assertEquals(venueDetails, referenceDataService.getVenueDetails("43"));
+        assertThat(referenceDataService.getVenueDetails("43")).isEqualTo(venueDetails);
 
     }
 
     @Test
-    public void givenDifferentVenueIdsShouldReturnExpectedResponse() {
-        assertNull(referenceDataService.getVenueDetails("xxxxx"));
-        assertNull(referenceDataService.getVenueDetails(""));
-        assertNull(referenceDataService.getVenueDetails(null));
+    void givenDifferentVenueIdsShouldReturnExpectedResponse() {
+        assertThat(referenceDataService.getVenueDetails("xxxxx")).isNull();
+        assertThat(referenceDataService.getVenueDetails("")).isNull();
+        assertThat(referenceDataService.getVenueDetails(null)).isNull();
     }
 }

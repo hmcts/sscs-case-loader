@@ -1,12 +1,11 @@
 package uk.gov.hmcts.reform.sscs.models;
 
-import static org.junit.Assert.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.LocalDateTime;
-import org.apache.commons.lang3.StringUtils;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-public class CaseLoaderMetricsTest {
+class CaseLoaderMetricsTest {
 
     static final String filename1 = "example1.file";
     static final String filename2 = "example2.file";
@@ -18,15 +17,15 @@ public class CaseLoaderMetricsTest {
     final LocalDateTime latestDate = LocalDateTime.of(2018, 1, 1, 4, 0, 0);
 
     @Test
-    public void caseLoaderMetricsCanMerge() {
+    void caseLoaderMetricsCanMerge() {
         CaseLoaderMetrics metrics = new CaseLoaderMetrics();
 
-        assertNull(metrics.getFileName());
-        assertEquals(0, metrics.getFileSize());
-        assertEquals(0, metrics.getRecordCount());
-        assertNull(metrics.getStartTime());
-        assertNull(metrics.getEndTime());
-        assertEquals("", metrics.getRunTime());
+        assertThat(metrics.getFileName()).isNull();
+        assertThat(metrics.getFileSize()).isZero();
+        assertThat(metrics.getRecordCount()).isZero();
+        assertThat(metrics.getStartTime()).isNull();
+        assertThat(metrics.getEndTime()).isNull();
+        assertThat(metrics.getRunTime()).isEmpty();
 
         // Merge first full metrics
         CaseLoaderMetrics fullFileMetrics1 = new CaseLoaderMetrics();
@@ -38,12 +37,12 @@ public class CaseLoaderMetricsTest {
 
         metrics.merge(fullFileMetrics1);
 
-        assertTrue(filename1.equals(metrics.getFileName()));
-        assertEquals(fileSize, metrics.getFileSize());
-        assertEquals(recordCount, metrics.getRecordCount());
-        assertEquals(lessEarlyDate, metrics.getStartTime());
-        assertEquals(lessLateDate, metrics.getEndTime());
-        assertEquals("1h 0m 0s", metrics.getRunTime());
+        assertThat(metrics.getFileName()).isEqualTo(filename1);
+        assertThat(metrics.getFileSize()).isEqualTo(fileSize);
+        assertThat(metrics.getRecordCount()).isEqualTo(recordCount);
+        assertThat(metrics.getStartTime()).isEqualTo(lessEarlyDate);
+        assertThat(metrics.getEndTime()).isEqualTo(lessLateDate);
+        assertThat(metrics.getRunTime()).isEqualTo("1h 0m 0s");
 
         // Merge second full metrics
         CaseLoaderMetrics fullFileMetrics2 = new CaseLoaderMetrics();
@@ -55,12 +54,12 @@ public class CaseLoaderMetricsTest {
 
         metrics.merge(fullFileMetrics2);
 
-        assertTrue(StringUtils.contains(metrics.getFileName(), filename1));
-        assertTrue(StringUtils.contains(metrics.getFileName(), filename2));
-        assertEquals(fileSize * 2, metrics.getFileSize());
-        assertEquals(recordCount * 2, metrics.getRecordCount());
-        assertEquals(earliestDate, metrics.getStartTime());
-        assertEquals(latestDate, metrics.getEndTime());
-        assertEquals("3h 0m 0s", metrics.getRunTime());
+        assertThat(metrics.getFileName()).contains(filename1);
+        assertThat(metrics.getFileName()).contains(filename2);
+        assertThat(metrics.getFileSize()).isEqualTo(fileSize * 2);
+        assertThat(metrics.getRecordCount()).isEqualTo(recordCount * 2);
+        assertThat(metrics.getStartTime()).isEqualTo(earliestDate);
+        assertThat(metrics.getEndTime()).isEqualTo(latestDate);
+        assertThat(metrics.getRunTime()).isEqualTo("3h 0m 0s");
     }
 }

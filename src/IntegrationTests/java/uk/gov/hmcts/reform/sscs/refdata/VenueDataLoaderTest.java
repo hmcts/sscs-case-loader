@@ -1,32 +1,33 @@
 package uk.gov.hmcts.reform.sscs.refdata;
 
-import static org.junit.Assert.assertNotNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Map;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.junit4.SpringRunner;
 import uk.gov.hmcts.reform.sscs.model.VenueDetails;
 import uk.gov.hmcts.reform.sscs.service.VenueDataLoader;
 import uk.gov.hmcts.reform.sscs.services.sftp.SftpChannelAdapter;
 
-@RunWith(SpringRunner.class)
 @SpringBootTest
-public class VenueDataLoaderTest {
+class VenueDataLoaderTest {
 
     @MockitoBean
     SftpChannelAdapter channelAdapter;
 
-    @Autowired
     private VenueDataLoader venueDataLoader;
 
+    @Autowired
+    VenueDataLoaderTest(VenueDataLoader venueDataLoader) {
+        this.venueDataLoader = venueDataLoader;
+    }
+
     @Test
-    public void shouldLoadReferenceData() {
+    void shouldLoadReferenceData() {
         Map<String, VenueDetails> venueDetailsMap = venueDataLoader.getVenueDetailsMap();
 
-        assertNotNull(venueDetailsMap);
+        assertThat(venueDetailsMap).isNotNull();
     }
 }

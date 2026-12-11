@@ -1,6 +1,7 @@
 package uk.gov.hmcts.reform.sscs.models;
 
-import static org.junit.Assert.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static uk.gov.hmcts.reform.sscs.TestObjectMappers.jsonMapper;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.File;
@@ -8,15 +9,14 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.*;
 import org.apache.commons.io.FileUtils;
-import org.junit.Test;
-import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
+import org.junit.jupiter.api.Test;
 import uk.gov.hmcts.reform.ccd.client.model.CaseDetails;
 import uk.gov.hmcts.reform.sscs.ccd.domain.Event;
 import uk.gov.hmcts.reform.sscs.ccd.domain.EventDetails;
 
-public class CaseDetailsTest {
+class CaseDetailsTest {
     @Test
-    public void givenCaseDetailsObject_shouldGetEventsList() {
+    void givenCaseDetailsObject_shouldGetEventsList() {
         CaseDetails caseDetails = givenCaseDetails();
 
         //When
@@ -24,8 +24,8 @@ public class CaseDetailsTest {
         List<Event> events = (List<Event>) caseDetails.getData().get("events");
 
         //Should
-        assertTrue(events.size() == 1);
-        assertEquals("AppealReceived", events.get(0).getValue().getType());
+        assertThat(events).hasSize(1);
+        assertThat(events.getFirst().getValue().getType()).isEqualTo("AppealReceived");
     }
 
     private CaseDetails givenCaseDetails() {
@@ -46,33 +46,33 @@ public class CaseDetailsTest {
     }
 
     @Test
-    public void givenCaseDetailsJson_shouldSerialiseEvents() throws Exception {
+    void givenCaseDetailsJson_shouldSerialiseEvents() throws Exception {
         String caseDetailsJson = FileUtils
             .readFileToString(new File("src/test/resources/CaseDetailsWithOneEventAndNoEvidence.json"),
                 StandardCharsets.UTF_8.name());
-        ObjectMapper mapper = Jackson2ObjectMapperBuilder.json().build();
+        ObjectMapper mapper = jsonMapper();
         CaseDetails caseDetails = mapper.readerFor(CaseDetails.class).readValue(caseDetailsJson);
-        List eventObjects = (ArrayList) caseDetails.getData().get("events");
+        List<?> eventObjects = (ArrayList<?>) caseDetails.getData().get("events");
         for (Object event : eventObjects) {
-            LinkedHashMap value = (LinkedHashMap) ((LinkedHashMap) event).get("value");
+            LinkedHashMap<?, ?> value = (LinkedHashMap<?, ?>) ((LinkedHashMap<?, ?>) event).get("value");
             event = EventDetails.builder()
                 .date((String) value.get("date"))
                 .type((String) value.get("type"))
                 .description((String) value.get("description"))
                 .build();
-            assertNotNull(event);
+            assertThat(event).isNotNull();
         }
     }
 
     @Test
-    public void givenCaseDetailsJson_shouldSerialiseEvidence() throws Exception {
+    void givenCaseDetailsJson_shouldSerialiseEvidence() throws Exception {
         String caseDetailsJson = FileUtils
             .readFileToString(new File("src/test/resources/CaseDetailsWithOneEventAndNoEvidence.json"),
                 StandardCharsets.UTF_8.name());
-        ObjectMapper mapper = Jackson2ObjectMapperBuilder.json().build();
+        ObjectMapper mapper = jsonMapper();
         CaseDetails caseDetails = mapper.readerFor(CaseDetails.class).readValue(caseDetailsJson);
-        LinkedHashMap evidence = (LinkedHashMap) caseDetails.getData().get("evidence");
-        assertNotNull(evidence);
+        LinkedHashMap<?, ?> evidence = (LinkedHashMap<?, ?>) caseDetails.getData().get("evidence");
+        assertThat(evidence).isNotNull();
     }
 
 }

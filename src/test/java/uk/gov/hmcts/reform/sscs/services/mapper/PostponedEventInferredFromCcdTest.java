@@ -1,25 +1,25 @@
 package uk.gov.hmcts.reform.sscs.services.mapper;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Collections;
 import java.util.List;
-import junitparams.JUnitParamsRunner;
-import junitparams.Parameters;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import java.util.stream.Stream;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import uk.gov.hmcts.reform.sscs.ccd.domain.Hearing;
 import uk.gov.hmcts.reform.sscs.ccd.domain.HearingDetails;
 import uk.gov.hmcts.reform.sscs.models.deserialize.gaps2.PostponementRequests;
 
-@RunWith(JUnitParamsRunner.class)
-public class PostponedEventInferredFromCcdTest {
+class PostponedEventInferredFromCcdTest {
 
-    @Test
-    @Parameters({"1, 1, true", "1, 2, false", "null, 1, false", "1, null, false"})
-    public void givenPostponedRequestAndHearingThenReturnTrueIfThereIsAMatch(String appealHearingId,
-                                                                             String hearingId, boolean expected) {
+    @ParameterizedTest
+    @CsvSource(value = {"1, 1, true", "1, 2, false", "null, 1, false", "1, null, false"}, nullValues = "null")
+    void givenPostponedRequestAndHearingThenReturnTrueIfThereIsAMatch(String appealHearingId,
+                                                                      String hearingId,
+                                                                      boolean expected) {
         PostponedEventInferredFromCcd postponedEventInferredFromCcd = new PostponedEventInferredFromCcd();
 
         List<PostponementRequests> postponementRequests = Collections.singletonList(
@@ -35,13 +35,13 @@ public class PostponedEventInferredFromCcdTest {
 
         boolean actual = postponedEventInferredFromCcd.matchToHearingId(postponementRequests, hearingList);
 
-        assertEquals(expected, actual);
+        assertThat(actual).isEqualTo(expected);
     }
 
-    @Test
-    @Parameters(method = "getHearingListAndAppealHearingIdParameters")
-    public void givenHearingListAndAppealHearingIdAreEmptyOrNullThenReturnFalse(List<Hearing> hearingList,
-                                                                                String appealHearingId) {
+    @ParameterizedTest
+    @MethodSource("getHearingListAndAppealHearingIdParameters")
+    void givenHearingListAndAppealHearingIdAreEmptyOrNullThenReturnFalse(List<Hearing> hearingList,
+                                                                        String appealHearingId) {
 
         PostponedEventInferredFromCcd postponedEventInferredFromCcd = new PostponedEventInferredFromCcd();
 
@@ -52,24 +52,23 @@ public class PostponedEventInferredFromCcdTest {
 
         boolean actual = postponedEventInferredFromCcd.matchToHearingId(postponementRequests, hearingList);
 
-        assertFalse(actual);
+        assertThat(actual).isFalse();
     }
 
-    @SuppressWarnings("PMD.UnusedPrivateMethod")
-    private Object getHearingListAndAppealHearingIdParameters() {
-        return new Object[]{
-            new Object[]{null, null},
-            new Object[]{null, "1"},
-            new Object[]{Collections.emptyList(), Collections.emptyList()},
-            new Object[]{Collections.singletonList(Hearing.builder()
+    private static Stream<Arguments> getHearingListAndAppealHearingIdParameters() {
+        return Stream.of(
+            Arguments.of(null, null),
+            Arguments.of(null, "1"),
+            Arguments.of(Collections.emptyList(), ""),
+            Arguments.of(Collections.singletonList(Hearing.builder()
                 .value(HearingDetails.builder()
                     .hearingId(null)
                     .build())
-                .build()), null},
-            new Object[]{Collections.singletonList(Hearing.builder()
+                .build()), null),
+            Arguments.of(Collections.singletonList(Hearing.builder()
                 .value(HearingDetails.builder()
                     .build())
-                .build()), Collections.emptyList()}
-        };
+                .build()), "")
+        );
     }
 }

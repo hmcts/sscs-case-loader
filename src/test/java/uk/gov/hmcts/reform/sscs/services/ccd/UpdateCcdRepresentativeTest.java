@@ -1,17 +1,14 @@
 package uk.gov.hmcts.reform.sscs.services.ccd;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
-import junitparams.JUnitParamsRunner;
-import junitparams.Parameters;
-import org.assertj.core.api.Assertions;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import uk.gov.hmcts.reform.sscs.ccd.domain.Address;
 import uk.gov.hmcts.reform.sscs.ccd.domain.Appeal;
 import uk.gov.hmcts.reform.sscs.ccd.domain.Contact;
@@ -21,15 +18,14 @@ import uk.gov.hmcts.reform.sscs.ccd.domain.SscsCaseData;
 import uk.gov.hmcts.reform.sscs.ccd.domain.Subscription;
 import uk.gov.hmcts.reform.sscs.ccd.domain.Subscriptions;
 
-@RunWith(JUnitParamsRunner.class)
-public class UpdateCcdRepresentativeTest {
+class UpdateCcdRepresentativeTest {
     private static final String YES = "Yes";
     private static final String NO = "No";
     private static final String ABCDEFGH_1 = "abcdefgh1";
     private static final String ABCDEFGH_2 = "ABCDEFGH2";
 
     @Test
-    public void givenARepChangeFromNullRep_willChangeDataAndReturnTrue() {
+    void givenARepChangeFromNullRep_willChangeDataAndReturnTrue() {
         SscsCaseData gapsCaseData = SscsCaseData.builder()
             .appeal(Appeal.builder()
                 .rep(Representative.builder()
@@ -44,21 +40,21 @@ public class UpdateCcdRepresentativeTest {
         SscsCaseData existingCaseData = SscsCaseData.builder().appeal(Appeal.builder().build()).build();
 
         boolean hasDataChanged = UpdateCcdRepresentative.updateCcdRepresentative(gapsCaseData, existingCaseData);
-        assertTrue("data has changed from a null rep", hasDataChanged);
-        assertNull(existingCaseData.getAppeal().getRep().getName());
-        assertNotEquals(gapsCaseData.getAppeal().getRep(), existingCaseData.getAppeal().getRep());
-        assertNotNull(existingCaseData.getSubscriptions().getRepresentativeSubscription());
-        assertFalse(existingCaseData.getSubscriptions().getRepresentativeSubscription().isEmailSubscribed());
-        assertFalse(existingCaseData.getSubscriptions().getRepresentativeSubscription().isSmsSubscribed());
+        assertThat(hasDataChanged).as("data has changed from a null rep").isTrue();
+        assertThat(existingCaseData.getAppeal().getRep().getName()).isNull();
+        assertThat(existingCaseData.getAppeal().getRep()).isNotEqualTo(gapsCaseData.getAppeal().getRep());
+        assertThat(existingCaseData.getSubscriptions().getRepresentativeSubscription()).isNotNull();
+        assertThat(existingCaseData.getSubscriptions().getRepresentativeSubscription().isEmailSubscribed()).isFalse();
+        assertThat(existingCaseData.getSubscriptions().getRepresentativeSubscription().isSmsSubscribed()).isFalse();
     }
 
-    @Test
-    @Parameters({
+    @ParameterizedTest
+    @CsvSource({
         "Potter,Superman",
-        "Potter,",
-        ",Superman"
+        "Potter,''",
+        "'',Superman"
     })
-    public void givenARepNameChange_willNotChangeDataAndReturnTrue(String gapsSurname, String existingSurname) {
+    void givenARepNameChange_willNotChangeDataAndReturnTrue(String gapsSurname, String existingSurname) {
         SscsCaseData gapsCaseData = SscsCaseData.builder()
             .appeal(Appeal.builder()
                 .rep(
@@ -76,16 +72,16 @@ public class UpdateCcdRepresentativeTest {
 
         boolean hasDataChanged = UpdateCcdRepresentative.updateCcdRepresentative(gapsCaseData, existingCaseData);
 
-        assertTrue("rep name has not changed", hasDataChanged);
-        assertEquals(YES, existingCaseData.getAppeal().getRep().getHasRepresentative());
-        assertEquals(existingSurname, existingCaseData.getAppeal().getRep().getName().getLastName());
-        assertNotNull(existingCaseData.getSubscriptions().getRepresentativeSubscription());
-        assertFalse(existingCaseData.getSubscriptions().getRepresentativeSubscription().isEmailSubscribed());
-        assertFalse(existingCaseData.getSubscriptions().getRepresentativeSubscription().isSmsSubscribed());
+        assertThat(hasDataChanged).as("rep name has not changed").isTrue();
+        assertThat(existingCaseData.getAppeal().getRep().getHasRepresentative()).isEqualTo(YES);
+        assertThat(existingCaseData.getAppeal().getRep().getName().getLastName()).isEqualTo(existingSurname);
+        assertThat(existingCaseData.getSubscriptions().getRepresentativeSubscription()).isNotNull();
+        assertThat(existingCaseData.getSubscriptions().getRepresentativeSubscription().isEmailSubscribed()).isFalse();
+        assertThat(existingCaseData.getSubscriptions().getRepresentativeSubscription().isSmsSubscribed()).isFalse();
     }
 
     @Test
-    public void givenARepNameChangeWhenExistingNameIsNull_willChangeDataAndReturnTrue() {
+    void givenARepNameChangeWhenExistingNameIsNull_willChangeDataAndReturnTrue() {
         SscsCaseData gapsCaseData = SscsCaseData.builder()
             .appeal(Appeal.builder()
                 .rep(
@@ -105,16 +101,16 @@ public class UpdateCcdRepresentativeTest {
 
         boolean hasDataChanged = UpdateCcdRepresentative.updateCcdRepresentative(gapsCaseData, existingCaseData);
 
-        assertTrue("rep name has not changed", hasDataChanged);
-        assertEquals("No", existingCaseData.getAppeal().getRep().getHasRepresentative());
-        assertNull(existingCaseData.getAppeal().getRep().getName());
-        assertNotNull(existingCaseData.getSubscriptions().getRepresentativeSubscription());
-        assertFalse(existingCaseData.getSubscriptions().getRepresentativeSubscription().isEmailSubscribed());
-        assertFalse(existingCaseData.getSubscriptions().getRepresentativeSubscription().isSmsSubscribed());
+        assertThat(hasDataChanged).as("rep name has not changed").isTrue();
+        assertThat(existingCaseData.getAppeal().getRep().getHasRepresentative()).isEqualTo("No");
+        assertThat(existingCaseData.getAppeal().getRep().getName()).isNull();
+        assertThat(existingCaseData.getSubscriptions().getRepresentativeSubscription()).isNotNull();
+        assertThat(existingCaseData.getSubscriptions().getRepresentativeSubscription().isEmailSubscribed()).isFalse();
+        assertThat(existingCaseData.getSubscriptions().getRepresentativeSubscription().isSmsSubscribed()).isFalse();
     }
 
     @Test
-    public void givenARepContactChange_willChangeDataButKeepExistingTyaAndReturnTrue() {
+    void givenARepContactChange_willChangeDataButKeepExistingTyaAndReturnTrue() {
         SscsCaseData gapsCaseData = SscsCaseData.builder()
             .appeal(Appeal.builder()
                 .rep(
@@ -140,18 +136,18 @@ public class UpdateCcdRepresentativeTest {
             .build();
 
         boolean hasDataChanged = UpdateCcdRepresentative.updateCcdRepresentative(gapsCaseData, existingCaseData);
-        assertTrue("rep contact has changed", hasDataChanged);
-        Assertions.assertThat(existingCaseData.getAppeal().getRep())
+        assertThat(hasDataChanged).as("rep contact has changed").isTrue();
+        assertThat(existingCaseData.getAppeal().getRep())
             .usingRecursiveComparison()
             .ignoringFields("id")
             .isEqualTo(gapsCaseData.getAppeal().getRep());
-        assertEquals(ABCDEFGH_2, existingCaseData.getSubscriptions().getRepresentativeSubscription().getTya());
-        assertEquals("harry.potter@wizards.com",
-                existingCaseData.getSubscriptions().getRepresentativeSubscription().getEmail());
+        assertThat(existingCaseData.getSubscriptions().getRepresentativeSubscription().getTya()).isEqualTo(ABCDEFGH_2);
+        assertThat(existingCaseData.getSubscriptions().getRepresentativeSubscription().getEmail())
+            .isEqualTo("harry.potter@wizards.com");
     }
 
     @Test
-    public void givenARepContactChangeWhenExistingContactIsNull_willChangeDataButKeepExistingTyaAndReturnTrue() {
+    void givenARepContactChangeWhenExistingContactIsNull_willChangeDataButKeepExistingTyaAndReturnTrue() {
         SscsCaseData gapsCaseData = SscsCaseData.builder()
             .appeal(Appeal.builder()
                 .rep(
@@ -174,15 +170,15 @@ public class UpdateCcdRepresentativeTest {
             .build();
 
         boolean hasDataChanged = UpdateCcdRepresentative.updateCcdRepresentative(gapsCaseData, existingCaseData);
-        assertTrue("rep contact has changed", hasDataChanged);
-        assertEquals(ABCDEFGH_2, existingCaseData.getSubscriptions().getRepresentativeSubscription().getTya());
-        assertEquals("harry.potter@wizards.com",
-                existingCaseData.getSubscriptions().getRepresentativeSubscription().getEmail());
+        assertThat(hasDataChanged).as("rep contact has changed").isTrue();
+        assertThat(existingCaseData.getSubscriptions().getRepresentativeSubscription().getTya()).isEqualTo(ABCDEFGH_2);
+        assertThat(existingCaseData.getSubscriptions().getRepresentativeSubscription().getEmail())
+            .isEqualTo("harry.potter@wizards.com");
 
     }
 
     @Test
-    public void givenARepInvalidUkMobile_willNotChangeExistingMobileAndReturnTrue() {
+    void givenARepInvalidUkMobile_willNotChangeExistingMobileAndReturnTrue() {
         SscsCaseData gapsCaseData = SscsCaseData.builder()
             .appeal(Appeal.builder()
                 .rep(
@@ -205,21 +201,21 @@ public class UpdateCcdRepresentativeTest {
             .build();
 
         boolean hasDataChanged = UpdateCcdRepresentative.updateCcdRepresentative(gapsCaseData, existingCaseData);
-        assertTrue("rep contact has changed", hasDataChanged);
+        assertThat(hasDataChanged).as("rep contact has changed").isTrue();
 
         SscsCaseData expectedExistingRepsData = gapsCaseData.toBuilder().build();
         expectedExistingRepsData.getAppeal().getRep().getContact().setMobile("07123456789");
-        Assertions.assertThat(existingCaseData.getAppeal().getRep())
+        assertThat(existingCaseData.getAppeal().getRep())
             .usingRecursiveComparison()
             .ignoringFields("id")
             .isEqualTo(gapsCaseData.getAppeal().getRep());
 
-        assertEquals(gapsCaseData.getSubscriptions().getRepresentativeSubscription(),
-            existingCaseData.getSubscriptions().getRepresentativeSubscription());
+        assertThat(existingCaseData.getSubscriptions().getRepresentativeSubscription())
+            .isEqualTo(gapsCaseData.getSubscriptions().getRepresentativeSubscription());
     }
 
     @Test
-    public void givenARepValidUkMobile_willChangeExistingMobileAndReturnTrue() {
+    void givenARepValidUkMobile_willChangeExistingMobileAndReturnTrue() {
         SscsCaseData gapsCaseData = SscsCaseData.builder()
             .appeal(Appeal.builder()
                 .rep(
@@ -243,21 +239,21 @@ public class UpdateCcdRepresentativeTest {
             .build();
 
         boolean hasDataChanged = UpdateCcdRepresentative.updateCcdRepresentative(gapsCaseData, existingCaseData);
-        assertTrue("rep contact has changed", hasDataChanged);
-        Assertions.assertThat(existingCaseData.getAppeal().getRep())
+        assertThat(hasDataChanged).as("rep contact has changed").isTrue();
+        assertThat(existingCaseData.getAppeal().getRep())
             .usingRecursiveComparison()
             .ignoringFields("id")
             .isEqualTo(gapsCaseData.getAppeal().getRep());
 
-        assertEquals(gapsCaseData.getAppeal().getRep().getContact().getMobile(),
-            existingCaseData.getAppeal().getRep().getContact().getMobile());
+        assertThat(existingCaseData.getAppeal().getRep().getContact().getMobile())
+            .isEqualTo(gapsCaseData.getAppeal().getRep().getContact().getMobile());
 
-        assertEquals(gapsCaseData.getSubscriptions().getRepresentativeSubscription(),
-            existingCaseData.getSubscriptions().getRepresentativeSubscription());
+        assertThat(existingCaseData.getSubscriptions().getRepresentativeSubscription())
+            .isEqualTo(gapsCaseData.getSubscriptions().getRepresentativeSubscription());
     }
 
     @Test
-    public void givenNoRepChange_willReturnFalseAndNotModifyData() {
+    void givenNoRepChange_willReturnFalseAndNotModifyData() {
         SscsCaseData gapsCaseData = SscsCaseData.builder()
             .appeal(Appeal.builder()
                 .rep(
@@ -269,15 +265,15 @@ public class UpdateCcdRepresentativeTest {
         SscsCaseData existingCaseData = gapsCaseData.toBuilder().build();
         boolean hasDataChanged = UpdateCcdRepresentative.updateCcdRepresentative(gapsCaseData, existingCaseData);
 
-        assertFalse(hasDataChanged);
-        Assertions.assertThat(existingCaseData)
+        assertThat(hasDataChanged).isFalse();
+        assertThat(existingCaseData)
             .usingRecursiveComparison()
             .ignoringFields("jointParty")
             .isEqualTo(gapsCaseData);
     }
 
     @Test
-    public void givenNullRepChangeWithoutSubscription_willReturnFalseAndNotModifyData() {
+    void givenNullRepChangeWithoutSubscription_willReturnFalseAndNotModifyData() {
         SscsCaseData gapsCaseData = SscsCaseData.builder()
             .appeal(Appeal.builder().build())
             .build();
@@ -290,15 +286,15 @@ public class UpdateCcdRepresentativeTest {
         SscsCaseData originalExistingCaseData = existingCaseData.toBuilder().build();
         boolean hasDataChanged = UpdateCcdRepresentative.updateCcdRepresentative(gapsCaseData, existingCaseData);
 
-        assertFalse(hasDataChanged);
-        Assertions.assertThat(existingCaseData)
+        assertThat(hasDataChanged).isFalse();
+        assertThat(existingCaseData)
             .usingRecursiveComparison()
             .ignoringFields("jointParty")
             .isEqualTo(originalExistingCaseData);
     }
 
     @Test
-    public void givenNullRepChangeWhenHadRepSubscription_willReturnFalseAndNotModifyData() {
+    void givenNullRepChangeWhenHadRepSubscription_willReturnFalseAndNotModifyData() {
         SscsCaseData newCaseData = SscsCaseData.builder()
             .appeal(Appeal.builder().build())
             .build();
@@ -338,15 +334,15 @@ public class UpdateCcdRepresentativeTest {
             .build();
         boolean hasDataChanged = UpdateCcdRepresentative.updateCcdRepresentative(newCaseData, ccdCaseData);
 
-        assertTrue(hasDataChanged);
-        Assertions.assertThat(ccdCaseData)
+        assertThat(hasDataChanged).isTrue();
+        assertThat(ccdCaseData)
             .usingRecursiveComparison()
             .ignoringFields("jointParty")
             .isEqualTo(expectedCaseData);
     }
 
     @Test
-    public void givenNullAppeal_willReturnFalseAndNotModifyData() {
+    void givenNullAppeal_willReturnFalseAndNotModifyData() {
         SscsCaseData gapsCaseData = SscsCaseData.builder()
             .build();
 
@@ -358,16 +354,16 @@ public class UpdateCcdRepresentativeTest {
         SscsCaseData originalExistingCaseData = existingCaseData.toBuilder().build();
         boolean hasDataChanged = UpdateCcdRepresentative.updateCcdRepresentative(gapsCaseData, existingCaseData);
 
-        assertFalse(hasDataChanged);
-        Assertions.assertThat(existingCaseData)
+        assertThat(hasDataChanged).isFalse();
+        assertThat(existingCaseData)
             .usingRecursiveComparison()
             .ignoringFields("jointParty")
             .isEqualTo(originalExistingCaseData);
     }
 
-    @Test
-    @Parameters({"Yes", "No"})
-    public void givenARepChange_willKeepExistingEmailAndSmsSubscriptions(String subscribed) {
+    @ParameterizedTest
+    @ValueSource(strings = {"Yes", "No"})
+    void givenARepChange_willKeepExistingEmailAndSmsSubscriptions(String subscribed) {
         String oppositeOfSubscribed = YES.equals(subscribed) ? NO : YES;
         SscsCaseData gapsCaseData = SscsCaseData.builder()
             .appeal(Appeal.builder()
@@ -398,17 +394,17 @@ public class UpdateCcdRepresentativeTest {
 
         boolean hasDataChanged = UpdateCcdRepresentative.updateCcdRepresentative(gapsCaseData, existingCaseData);
 
-        assertTrue("representative has changed", hasDataChanged);
+        assertThat(hasDataChanged).as("representative has changed").isTrue();
         Subscription updatedRepSubscription = existingCaseData.getSubscriptions().getRepresentativeSubscription();
-        assertEquals(subscribed, updatedRepSubscription.getSubscribeEmail());
-        assertEquals(subscribed, updatedRepSubscription.getSubscribeSms());
-        assertEquals("rep@mail.com", updatedRepSubscription.getEmail());
-        assertEquals("07123456700", updatedRepSubscription.getMobile());
+        assertThat(updatedRepSubscription.getSubscribeEmail()).isEqualTo(subscribed);
+        assertThat(updatedRepSubscription.getSubscribeSms()).isEqualTo(subscribed);
+        assertThat(updatedRepSubscription.getEmail()).isEqualTo("rep@mail.com");
+        assertThat(updatedRepSubscription.getMobile()).isEqualTo("07123456700");
     }
 
-    @Test
-    @Parameters(method = "generateEdgeScenariosForGapsRepsData")
-    public void givenSomeDataInTheGapsRepsIsNullOrEmpty_shouldNotOverwriteExistingRepsDetails(
+    @ParameterizedTest
+    @MethodSource("generateEdgeScenariosForGapsRepsData")
+    void givenSomeDataInTheGapsRepsIsNullOrEmpty_shouldNotOverwriteExistingRepsDetails(
         SscsCaseData gapsCaseData) {
 
         SscsCaseData existingCaseData = SscsCaseData.builder()
@@ -429,14 +425,13 @@ public class UpdateCcdRepresentativeTest {
 
         boolean actualUpdateRep = UpdateCcdRepresentative.updateCcdRepresentative(gapsCaseData, existingCaseData);
 
-        assertTrue(actualUpdateRep);
-        assertEquals("0770", existingCaseData.getAppeal().getRep().getContact().getMobile());
-        assertEquals("Potter", existingCaseData.getAppeal().getRep().getName().getFirstName());
-        assertEquals("London", existingCaseData.getAppeal().getRep().getAddress().getTown());
+        assertThat(actualUpdateRep).isTrue();
+        assertThat(existingCaseData.getAppeal().getRep().getContact().getMobile()).isEqualTo("0770");
+        assertThat(existingCaseData.getAppeal().getRep().getName().getFirstName()).isEqualTo("Potter");
+        assertThat(existingCaseData.getAppeal().getRep().getAddress().getTown()).isEqualTo("London");
     }
 
-    @SuppressWarnings("PMD.UnusedPrivateMethod")
-    private Object[] generateEdgeScenariosForGapsRepsData() {
+    private static Stream<Arguments> generateEdgeScenariosForGapsRepsData() {
         SscsCaseData gapsCaseDataWithNullData = SscsCaseData.builder()
             .appeal(Appeal.builder()
                 .rep(Representative.builder().build())
@@ -452,14 +447,14 @@ public class UpdateCcdRepresentativeTest {
                 .build())
             .build();
 
-        return new Object[]{
-            new Object[]{gapsCaseDataWithNullData},
-            new Object[]{gapsCaseDataWithNullMobile}
-        };
+        return Stream.of(
+            Arguments.of(gapsCaseDataWithNullData),
+            Arguments.of(gapsCaseDataWithNullMobile)
+        );
     }
 
     @Test
-    public void givenInvalidMobileNumberInGapsRepsSubscription_shouldNotOverwriteMobileInExistingRepsSubscription() {
+    void givenInvalidMobileNumberInGapsRepsSubscription_shouldNotOverwriteMobileInExistingRepsSubscription() {
         SscsCaseData gapsCaseData = SscsCaseData.builder()
             .appeal(Appeal.builder()
                 .rep(Representative.builder()
@@ -501,9 +496,9 @@ public class UpdateCcdRepresentativeTest {
 
         boolean actualUpdateRep = UpdateCcdRepresentative.updateCcdRepresentative(gapsCaseData, existingCaseData);
 
-        assertTrue(actualUpdateRep);
-        assertEquals("07123456789",
-            existingCaseData.getSubscriptions().getRepresentativeSubscription().getMobile());
-        assertEquals(NO, existingCaseData.getSubscriptions().getRepresentativeSubscription().getSubscribeSms());
+        assertThat(actualUpdateRep).isTrue();
+        assertThat(existingCaseData.getSubscriptions().getRepresentativeSubscription().getMobile())
+            .isEqualTo("07123456789");
+        assertThat(existingCaseData.getSubscriptions().getRepresentativeSubscription().getSubscribeSms()).isEqualTo(NO);
     }
 }

@@ -5,24 +5,24 @@ import static uk.gov.hmcts.reform.sscs.refdata.domain.RefKey.CASE_CODE;
 import static uk.gov.hmcts.reform.sscs.refdata.domain.RefKeyField.CASE_CODE_ID;
 import static uk.gov.hmcts.reform.sscs.refdata.domain.RefKeyField.CCD_KEY;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-public class RefDataRepositoryTest {
+class RefDataRepositoryTest {
 
     private RefDataRepository repo;
 
-    @Before
-    public void setUp() {
+    @BeforeEach
+    void setUp() {
         repo = new RefDataRepository();
     }
 
     @Test
-    public void shouldReturnValueGivenKey() {
+    void shouldReturnValueGivenKey() {
         repo.add(CASE_CODE, "A", CASE_CODE_ID, "A");
         repo.add(CASE_CODE, "A", CCD_KEY, "1");
 
         assertThat(repo.find(CASE_CODE, "A", CASE_CODE_ID)).isEqualTo("A");
-        assertThat(repo.find(CASE_CODE, "A", CCD_KEY)).isEqualTo("1");;
+        assertThat(repo.find(CASE_CODE, "A", CCD_KEY)).isEqualTo("1");
     }
 }

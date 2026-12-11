@@ -1,36 +1,33 @@
 package uk.gov.hmcts.reform.sscs.services.ccd;
 
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.is;
-import static org.junit.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
-import junitparams.JUnitParamsRunner;
-import junitparams.Parameters;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import java.util.stream.Stream;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import uk.gov.hmcts.reform.sscs.ccd.domain.Appeal;
 import uk.gov.hmcts.reform.sscs.ccd.domain.HearingOptions;
 import uk.gov.hmcts.reform.sscs.ccd.domain.SscsCaseData;
 
-@RunWith(JUnitParamsRunner.class)
-public class UpdateCcdHearingOptionsTest {
-    @Test
-    @Parameters(method = "generateHearingOptionUpdateScenarios")
-    public void givenGapsWantsToAttendChange_shouldUpdateExistingCcdHearingOptions(SscsCaseData gapsCaseData,
-                                                                                   SscsCaseData existingCcdCaseData,
-                                                                                   boolean expectedUpdateData,
-                                                                                   String expectedWantsToAttend) {
+class UpdateCcdHearingOptionsTest {
+    @ParameterizedTest
+    @MethodSource("generateHearingOptionUpdateScenarios")
+    void givenGapsWantsToAttendChange_shouldUpdateExistingCcdHearingOptions(SscsCaseData gapsCaseData,
+                                                                            SscsCaseData existingCcdCaseData,
+                                                                            boolean expectedUpdateData,
+                                                                            String expectedWantsToAttend) {
         UpdateCcdHearingOptions updateCcdHearingOptions = new UpdateCcdHearingOptions();
 
         boolean updateData = updateCcdHearingOptions.updateHearingOptions(gapsCaseData, existingCcdCaseData);
 
-        assertEquals(expectedUpdateData, updateData);
-        assertThat(existingCcdCaseData.getAppeal().getHearingOptions().getWantsToAttend(), is(expectedWantsToAttend));
+        assertThat(updateData).isEqualTo(expectedUpdateData);
+        assertThat(existingCcdCaseData.getAppeal().getHearingOptions().getWantsToAttend())
+            .isEqualTo(expectedWantsToAttend);
     }
 
 
-    @SuppressWarnings("PMD.UnusedPrivateMethod")
-    private Object[] generateHearingOptionUpdateScenarios() {
+    private static Stream<Arguments> generateHearingOptionUpdateScenarios() {
         SscsCaseData gapsCaseData = SscsCaseData.builder()
             .appeal(Appeal.builder()
                 .hearingOptions(HearingOptions.builder()
@@ -111,18 +108,18 @@ public class UpdateCcdHearingOptionsTest {
                 .build())
             .build();
 
-        return new Object[]{
-            new Object[]{sscsCaseDataWithNullHearingOptions, existingCcdCaseData, false, "no"},
-            new Object[]{sscsCaseDataWithAnotherNullHearingOptions, existingCcdCaseData, false, "no"},
-            new Object[]{sscsCaseDataWithNullWantsToAttend, existingCcdCaseData, false, "no"},
-            new Object[]{sscsCaseDataWithEmptyWantsToAttend, existingCcdCaseData, false, "no"},
-            new Object[]{sscsCaseDataWithEmptyHearingOptions, existingCcdCaseData, false, "no"},
-            new Object[]{gapsCaseData, existingCcdCaseData, true, "yes"},
-            new Object[]{gapsCaseData, existingCcdCaseDataWithNullHearingOptions, true, "yes"},
-            new Object[]{gapsCaseData, existingCcdCaseDataWithAnotherNullHearingOptions, true, "yes"},
-            new Object[]{gapsCaseData, existingCcdCaseDataWithEmptyHearingOptions, true, "yes"},
-            new Object[]{gapsCaseData, existingCcdCaseDataWithEmptyWantsToAttend, true, "yes"},
-            new Object[]{gapsCaseData, existingCcdCaseDataWithNullWantsToAttend, true, "yes"}
-        };
+        return Stream.of(
+            Arguments.of(sscsCaseDataWithNullHearingOptions, existingCcdCaseData, false, "no"),
+            Arguments.of(sscsCaseDataWithAnotherNullHearingOptions, existingCcdCaseData, false, "no"),
+            Arguments.of(sscsCaseDataWithNullWantsToAttend, existingCcdCaseData, false, "no"),
+            Arguments.of(sscsCaseDataWithEmptyWantsToAttend, existingCcdCaseData, false, "no"),
+            Arguments.of(sscsCaseDataWithEmptyHearingOptions, existingCcdCaseData, false, "no"),
+            Arguments.of(gapsCaseData, existingCcdCaseData, true, "yes"),
+            Arguments.of(gapsCaseData, existingCcdCaseDataWithNullHearingOptions, true, "yes"),
+            Arguments.of(gapsCaseData, existingCcdCaseDataWithAnotherNullHearingOptions, true, "yes"),
+            Arguments.of(gapsCaseData, existingCcdCaseDataWithEmptyHearingOptions, true, "yes"),
+            Arguments.of(gapsCaseData, existingCcdCaseDataWithEmptyWantsToAttend, true, "yes"),
+            Arguments.of(gapsCaseData, existingCcdCaseDataWithNullWantsToAttend, true, "yes")
+        );
     }
 }
