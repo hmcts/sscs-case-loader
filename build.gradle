@@ -8,8 +8,8 @@ plugins {
   id 'uk.gov.hmcts.java' version '0.12.70'
   id 'io.github.ben-manes.versions' version '0.67.0'
   id 'org.sonarqube' version '7.6.0.18749'
-  id 'org.owasp.dependencycheck' version '13.0.0'
-  id "com.gorylenko.gradle-git-properties" version "4.0.1"
+  id 'org.owasp.dependencycheck' version '12.2.2'
+  id "com.gorylenko.gradle-git-properties" version "4.0.2"
   id "io.freefair.lombok" version "9.8.3"
 }
 
@@ -257,12 +257,12 @@ dependencies {
   implementation group: 'com.github.hmcts.java-logging', name: 'logging', version: '8.0.0'
   implementation group: 'com.github.hmcts', name: 'sscs-common', version: '5b5aaf1'
 
-  implementation group: 'com.github.mwiede', name: 'jsch', version: '2.28.8'
+  implementation group: 'com.github.mwiede', name: 'jsch', version: '2.28.9'
 
   implementation group: 'org.json', name: 'json', version: '20260814'
 
   implementation group: 'commons-io', name: 'commons-io', version: versions.commons_io
-  implementation group: 'org.elasticsearch', name: 'elasticsearch', version: '9.5.7'
+  implementation group: 'org.elasticsearch', name: 'elasticsearch', version: '9.6.0'
 
   implementation group: 'org.apache.commons', name: 'commons-collections4', version: '4.6.0'
   implementation group: 'org.apache.commons', name: 'commons-text', version: '1.15.0'
